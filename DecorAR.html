@@ -1,0 +1,365 @@
+import React, { useState } from 'react';
+import { Palette, Ruler, Frame, X, RotateCcw, Plus } from 'lucide-react';
+
+const DecorAR = () => {
+  const [activeMode, setActiveMode] = useState(null);
+  const [wallColor, setWallColor] = useState('#F5F5DC');
+  const [showMeasurements, setShowMeasurements] = useState(false);
+  const [frames, setFrames] = useState([]);
+  const [selectedFrame, setSelectedFrame] = useState(null);
+
+  const colors = [
+    { name: 'Bege', hex: '#F5F5DC' },
+    { name: 'Branco', hex: '#FFFFFF' },
+    { name: 'Cinza Claro', hex: '#E8E8E8' },
+    { name: 'Azul Claro', hex: '#B0E0E6' },
+    { name: 'Verde Menta', hex: '#C7EAE4' },
+    { name: 'Rosa Claro', hex: '#FFE4E1' },
+    { name: 'Amarelo Suave', hex: '#FFF8DC' },
+    { name: 'Lavanda', hex: '#E6E6FA' },
+    { name: 'Pêssego', hex: '#FFDAB9' },
+    { name: 'Cinza Médio', hex: '#D3D3D3' },
+  ];
+
+  const frameImages = [
+    { id: 1, name: 'Paisagem', emoji: '🏔️', size: 'large' },
+    { id: 2, name: 'Abstrato', emoji: '🎨', size: 'medium' },
+    { id: 3, name: 'Floral', emoji: '🌸', size: 'medium' },
+    { id: 4, name: 'Geométrico', emoji: '◆', size: 'small' },
+    { id: 5, name: 'Retrato', emoji: '👤', size: 'medium' },
+    { id: 6, name: 'Mar', emoji: '🌊', size: 'large' },
+  ];
+
+  const addFrame = (frameData) => {
+    const newFrame = {
+      ...frameData,
+      id: Date.now(),
+      x: 50,
+      y: 40,
+      scale: 1,
+    };
+    setFrames([...frames, newFrame]);
+    setSelectedFrame(newFrame.id);
+  };
+
+  const removeFrame = (id) => {
+    setFrames(frames.filter(f => f.id !== id));
+    setSelectedFrame(null);
+  };
+
+  const moveFrame = (id, direction) => {
+    setFrames(frames.map(f => {
+      if (f.id === id) {
+        switch(direction) {
+          case 'up': return { ...f, y: Math.max(5, f.y - 5) };
+          case 'down': return { ...f, y: Math.min(85, f.y + 5) };
+          case 'left': return { ...f, x: Math.max(5, f.x - 5) };
+          case 'right': return { ...f, x: Math.min(85, f.x + 5) };
+          default: return f;
+        }
+      }
+      return f;
+    }));
+  };
+
+  const scaleFrame = (id, scale) => {
+    setFrames(frames.map(f => 
+      f.id === id ? { ...f, scale: Math.max(0.5, Math.min(2, f.scale + scale)) } : f
+    ));
+  };
+
+  const resetAll = () => {
+    setWallColor('#F5F5DC');
+    setFrames([]);
+    setShowMeasurements(false);
+    setActiveMode(null);
+    setSelectedFrame(null);
+  };
+
+  const getFrameSize = (size, scale) => {
+    const sizes = {
+      small: 80 * scale,
+      medium: 120 * scale,
+      large: 180 * scale,
+    };
+    return sizes[size] || sizes.medium;
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-900 flex flex-col">
+      {/* Header */}
+      <div className="bg-gray-800 p-4 shadow-lg">
+        <div className="max-w-6xl mx-auto flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-white">DecorAR</h1>
+            <p className="text-gray-400 text-sm">Seu Assistente de Decoração</p>
+          </div>
+          <button
+            onClick={resetAll}
+            className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
+          >
+            <RotateCcw size={18} />
+            Resetar
+          </button>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 flex">
+        {/* Wall Simulation */}
+        <div className="flex-1 p-8 flex items-center justify-center">
+          <div className="relative w-full max-w-4xl aspect-video rounded-lg shadow-2xl overflow-hidden border-8 border-gray-700">
+            {/* Wall */}
+            <div 
+              className="absolute inset-0 transition-colors duration-500"
+              style={{ backgroundColor: wallColor }}
+            >
+              {/* Baseboard */}
+              <div className="absolute bottom-0 left-0 right-0 h-12 bg-white opacity-90"></div>
+              
+              {/* Measurements */}
+              {showMeasurements && (
+                <>
+                  {/* Width */}
+                  <div className="absolute top-4 left-1/2 transform -translate-x-1/2">
+                    <div className="bg-black bg-opacity-75 text-white px-4 py-2 rounded-lg text-sm font-bold">
+                      3,40 m
+                    </div>
+                    <div className="absolute -top-8 left-0 right-0 h-px bg-red-500"></div>
+                    <div className="absolute -top-8 left-0 w-px h-4 bg-red-500"></div>
+                    <div className="absolute -top-8 right-0 w-px h-4 bg-red-500"></div>
+                  </div>
+
+                  {/* Height */}
+                  <div className="absolute right-4 top-1/2 transform -translate-y-1/2">
+                    <div className="bg-black bg-opacity-75 text-white px-4 py-2 rounded-lg text-sm font-bold">
+                      2,80 m
+                    </div>
+                    <div className="absolute top-0 -right-8 bottom-0 w-px bg-red-500"></div>
+                    <div className="absolute -right-8 top-0 w-4 h-px bg-red-500"></div>
+                    <div className="absolute -right-8 bottom-0 w-4 h-px bg-red-500"></div>
+                  </div>
+
+                  {/* Area */}
+                  <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2">
+                    <div className="bg-blue-600 text-white px-6 py-3 rounded-lg font-bold text-lg shadow-lg">
+                      Área: 9,52 m²
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* Frames */}
+              {frames.map(frame => {
+                const size = getFrameSize(frame.size, frame.scale);
+                return (
+                  <div
+                    key={frame.id}
+                    className={`absolute transition-all duration-200 cursor-pointer ${
+                      selectedFrame === frame.id ? 'ring-4 ring-blue-500' : ''
+                    }`}
+                    style={{
+                      left: `${frame.x}%`,
+                      top: `${frame.y}%`,
+                      width: `${size}px`,
+                      height: `${size * 0.75}px`,
+                      transform: 'translate(-50%, -50%)',
+                    }}
+                    onClick={() => setSelectedFrame(frame.id)}
+                  >
+                    <div className="relative w-full h-full bg-white rounded-sm shadow-2xl border-8 border-gray-800 flex items-center justify-center">
+                      <span style={{ fontSize: `${size * 0.4}px` }}>{frame.emoji}</span>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeFrame(frame.id);
+                        }}
+                        className="absolute -top-3 -right-3 bg-red-600 text-white rounded-full p-1 hover:bg-red-700"
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
+                    <div className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded whitespace-nowrap">
+                      {frame.name}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Side Panel */}
+        <div className="w-80 bg-gray-800 p-6 overflow-y-auto">
+          <h2 className="text-white text-xl font-bold mb-6">Ferramentas</h2>
+
+          {/* Mode Buttons */}
+          <div className="space-y-3 mb-6">
+            <button
+              onClick={() => setActiveMode(activeMode === 'color' ? null : 'color')}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition ${
+                activeMode === 'color' 
+                  ? 'bg-blue-600 text-white' 
+                  : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+              }`}
+            >
+              <Palette size={20} />
+              <span className="font-medium">Mudar Cor</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setShowMeasurements(!showMeasurements);
+                setActiveMode(null);
+              }}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition ${
+                showMeasurements 
+                  ? 'bg-blue-600 text-white' 
+                  : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+              }`}
+            >
+              <Ruler size={20} />
+              <span className="font-medium">Medir Parede</span>
+            </button>
+
+            <button
+              onClick={() => setActiveMode(activeMode === 'frames' ? null : 'frames')}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition ${
+                activeMode === 'frames' 
+                  ? 'bg-blue-600 text-white' 
+                  : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+              }`}
+            >
+              <Frame size={20} />
+              <span className="font-medium">Adicionar Quadros</span>
+            </button>
+          </div>
+
+          {/* Color Picker */}
+          {activeMode === 'color' && (
+            <div className="bg-gray-700 p-4 rounded-lg">
+              <h3 className="text-white font-medium mb-3">Escolha uma cor:</h3>
+              <div className="grid grid-cols-5 gap-2">
+                {colors.map(color => (
+                  <button
+                    key={color.hex}
+                    onClick={() => setWallColor(color.hex)}
+                    className={`aspect-square rounded-lg border-2 transition hover:scale-110 ${
+                      wallColor === color.hex ? 'border-blue-500 ring-2 ring-blue-300' : 'border-gray-600'
+                    }`}
+                    style={{ backgroundColor: color.hex }}
+                    title={color.name}
+                  />
+                ))}
+              </div>
+              <div className="mt-3 text-sm text-gray-300 text-center">
+                Cor atual: {colors.find(c => c.hex === wallColor)?.name || 'Personalizada'}
+              </div>
+            </div>
+          )}
+
+          {/* Frame Gallery */}
+          {activeMode === 'frames' && (
+            <div className="bg-gray-700 p-4 rounded-lg">
+              <h3 className="text-white font-medium mb-3">Escolha um quadro:</h3>
+              <div className="grid grid-cols-2 gap-3">
+                {frameImages.map(frame => (
+                  <button
+                    key={frame.id}
+                    onClick={() => addFrame(frame)}
+                    className="bg-gray-600 hover:bg-gray-500 p-4 rounded-lg transition flex flex-col items-center gap-2"
+                  >
+                    <div className="text-4xl">{frame.emoji}</div>
+                    <span className="text-white text-xs">{frame.name}</span>
+                    <Plus size={16} className="text-gray-400" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Frame Controls */}
+          {selectedFrame && (
+            <div className="bg-gray-700 p-4 rounded-lg mt-4">
+              <h3 className="text-white font-medium mb-3">Controlar Quadro:</h3>
+              
+              <div className="mb-3">
+                <p className="text-gray-400 text-sm mb-2">Posição:</p>
+                <div className="grid grid-cols-3 gap-2">
+                  <div></div>
+                  <button 
+                    onClick={() => moveFrame(selectedFrame, 'up')}
+                    className="bg-gray-600 hover:bg-gray-500 p-2 rounded text-white"
+                  >
+                    ↑
+                  </button>
+                  <div></div>
+                  <button 
+                    onClick={() => moveFrame(selectedFrame, 'left')}
+                    className="bg-gray-600 hover:bg-gray-500 p-2 rounded text-white"
+                  >
+                    ←
+                  </button>
+                  <div></div>
+                  <button 
+                    onClick={() => moveFrame(selectedFrame, 'right')}
+                    className="bg-gray-600 hover:bg-gray-500 p-2 rounded text-white"
+                  >
+                    →
+                  </button>
+                  <div></div>
+                  <button 
+                    onClick={() => moveFrame(selectedFrame, 'down')}
+                    className="bg-gray-600 hover:bg-gray-500 p-2 rounded text-white"
+                  >
+                    ↓
+                  </button>
+                  <div></div>
+                </div>
+              </div>
+
+              <div>
+                <p className="text-gray-400 text-sm mb-2">Tamanho:</p>
+                <div className="flex gap-2">
+                  <button 
+                    onClick={() => scaleFrame(selectedFrame, -0.1)}
+                    className="flex-1 bg-gray-600 hover:bg-gray-500 p-2 rounded text-white"
+                  >
+                    -
+                  </button>
+                  <button 
+                    onClick={() => scaleFrame(selectedFrame, 0.1)}
+                    className="flex-1 bg-gray-600 hover:bg-gray-500 p-2 rounded text-white"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <button
+                onClick={() => removeFrame(selectedFrame)}
+                className="w-full mt-3 bg-red-600 hover:bg-red-700 p-2 rounded text-white flex items-center justify-center gap-2"
+              >
+                <X size={16} />
+                Remover
+              </button>
+            </div>
+          )}
+
+          {/* Instructions */}
+          <div className="bg-blue-900 bg-opacity-50 p-4 rounded-lg mt-6">
+            <h3 className="text-blue-200 font-medium mb-2">Como usar:</h3>
+            <ul className="text-blue-100 text-sm space-y-1">
+              <li>🎨 Clique em cores para mudar a parede</li>
+              <li>📏 Ative para ver as medidas</li>
+              <li>🖼️ Adicione e posicione quadros</li>
+              <li>↔️ Use os controles para ajustar</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default DecorAR;

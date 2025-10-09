@@ -1,365 +1,423 @@
-import React, { useState } from 'react';
-import { Palette, Ruler, Frame, X, RotateCcw, Plus } from 'lucide-react';
-
-const DecorAR = () => {
-  const [activeMode, setActiveMode] = useState(null);
-  const [wallColor, setWallColor] = useState('#F5F5DC');
-  const [showMeasurements, setShowMeasurements] = useState(false);
-  const [frames, setFrames] = useState([]);
-  const [selectedFrame, setSelectedFrame] = useState(null);
-
-  const colors = [
-    { name: 'Bege', hex: '#F5F5DC' },
-    { name: 'Branco', hex: '#FFFFFF' },
-    { name: 'Cinza Claro', hex: '#E8E8E8' },
-    { name: 'Azul Claro', hex: '#B0E0E6' },
-    { name: 'Verde Menta', hex: '#C7EAE4' },
-    { name: 'Rosa Claro', hex: '#FFE4E1' },
-    { name: 'Amarelo Suave', hex: '#FFF8DC' },
-    { name: 'Lavanda', hex: '#E6E6FA' },
-    { name: 'Pêssego', hex: '#FFDAB9' },
-    { name: 'Cinza Médio', hex: '#D3D3D3' },
-  ];
-
-  const frameImages = [
-    { id: 1, name: 'Paisagem', emoji: '🏔️', size: 'large' },
-    { id: 2, name: 'Abstrato', emoji: '🎨', size: 'medium' },
-    { id: 3, name: 'Floral', emoji: '🌸', size: 'medium' },
-    { id: 4, name: 'Geométrico', emoji: '◆', size: 'small' },
-    { id: 5, name: 'Retrato', emoji: '👤', size: 'medium' },
-    { id: 6, name: 'Mar', emoji: '🌊', size: 'large' },
-  ];
-
-  const addFrame = (frameData) => {
-    const newFrame = {
-      ...frameData,
-      id: Date.now(),
-      x: 50,
-      y: 40,
-      scale: 1,
-    };
-    setFrames([...frames, newFrame]);
-    setSelectedFrame(newFrame.id);
-  };
-
-  const removeFrame = (id) => {
-    setFrames(frames.filter(f => f.id !== id));
-    setSelectedFrame(null);
-  };
-
-  const moveFrame = (id, direction) => {
-    setFrames(frames.map(f => {
-      if (f.id === id) {
-        switch(direction) {
-          case 'up': return { ...f, y: Math.max(5, f.y - 5) };
-          case 'down': return { ...f, y: Math.min(85, f.y + 5) };
-          case 'left': return { ...f, x: Math.max(5, f.x - 5) };
-          case 'right': return { ...f, x: Math.min(85, f.x + 5) };
-          default: return f;
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DecorAR - Seu Assistente de Decoração</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
-      }
-      return f;
-    }));
-  };
-
-  const scaleFrame = (id, scale) => {
-    setFrames(frames.map(f => 
-      f.id === id ? { ...f, scale: Math.max(0.5, Math.min(2, f.scale + scale)) } : f
-    ));
-  };
-
-  const resetAll = () => {
-    setWallColor('#F5F5DC');
-    setFrames([]);
-    setShowMeasurements(false);
-    setActiveMode(null);
-    setSelectedFrame(null);
-  };
-
-  const getFrameSize = (size, scale) => {
-    const sizes = {
-      small: 80 * scale,
-      medium: 120 * scale,
-      large: 180 * scale,
-    };
-    return sizes[size] || sizes.medium;
-  };
-
-  return (
-    <div className="min-h-screen bg-gray-900 flex flex-col">
-      {/* Header */}
-      <div className="bg-gray-800 p-4 shadow-lg">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-white">DecorAR</h1>
-            <p className="text-gray-400 text-sm">Seu Assistente de Decoração</p>
-          </div>
-          <button
-            onClick={resetAll}
-            className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
-          >
-            <RotateCcw size={18} />
-            Resetar
-          </button>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="flex-1 flex">
-        {/* Wall Simulation */}
-        <div className="flex-1 p-8 flex items-center justify-center">
-          <div className="relative w-full max-w-4xl aspect-video rounded-lg shadow-2xl overflow-hidden border-8 border-gray-700">
-            {/* Wall */}
-            <div 
-              className="absolute inset-0 transition-colors duration-500"
-              style={{ backgroundColor: wallColor }}
-            >
-              {/* Baseboard */}
-              <div className="absolute bottom-0 left-0 right-0 h-12 bg-white opacity-90"></div>
-              
-              {/* Measurements */}
-              {showMeasurements && (
-                <>
-                  {/* Width */}
-                  <div className="absolute top-4 left-1/2 transform -translate-x-1/2">
-                    <div className="bg-black bg-opacity-75 text-white px-4 py-2 rounded-lg text-sm font-bold">
-                      3,40 m
-                    </div>
-                    <div className="absolute -top-8 left-0 right-0 h-px bg-red-500"></div>
-                    <div className="absolute -top-8 left-0 w-px h-4 bg-red-500"></div>
-                    <div className="absolute -top-8 right-0 w-px h-4 bg-red-500"></div>
-                  </div>
-
-                  {/* Height */}
-                  <div className="absolute right-4 top-1/2 transform -translate-y-1/2">
-                    <div className="bg-black bg-opacity-75 text-white px-4 py-2 rounded-lg text-sm font-bold">
-                      2,80 m
-                    </div>
-                    <div className="absolute top-0 -right-8 bottom-0 w-px bg-red-500"></div>
-                    <div className="absolute -right-8 top-0 w-4 h-px bg-red-500"></div>
-                    <div className="absolute -right-8 bottom-0 w-4 h-px bg-red-500"></div>
-                  </div>
-
-                  {/* Area */}
-                  <div className="absolute bottom-20 left-1/2 transform -translate-x-1/2">
-                    <div className="bg-blue-600 text-white px-6 py-3 rounded-lg font-bold text-lg shadow-lg">
-                      Área: 9,52 m²
-                    </div>
-                  </div>
-                </>
-              )}
-
-              {/* Frames */}
-              {frames.map(frame => {
-                const size = getFrameSize(frame.size, frame.scale);
-                return (
-                  <div
-                    key={frame.id}
-                    className={`absolute transition-all duration-200 cursor-pointer ${
-                      selectedFrame === frame.id ? 'ring-4 ring-blue-500' : ''
-                    }`}
-                    style={{
-                      left: `${frame.x}%`,
-                      top: `${frame.y}%`,
-                      width: `${size}px`,
-                      height: `${size * 0.75}px`,
-                      transform: 'translate(-50%, -50%)',
-                    }}
-                    onClick={() => setSelectedFrame(frame.id)}
-                  >
-                    <div className="relative w-full h-full bg-white rounded-sm shadow-2xl border-8 border-gray-800 flex items-center justify-center">
-                      <span style={{ fontSize: `${size * 0.4}px` }}>{frame.emoji}</span>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          removeFrame(frame.id);
-                        }}
-                        className="absolute -top-3 -right-3 bg-red-600 text-white rounded-full p-1 hover:bg-red-700"
-                      >
-                        <X size={14} />
-                      </button>
-                    </div>
-                    <div className="absolute -bottom-6 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded whitespace-nowrap">
-                      {frame.name}
-                    </div>
-                  </div>
-                );
-              })}
+        .frame {
+            transition: all 0.2s ease;
+        }
+        .frame:hover {
+            transform: scale(1.02);
+        }
+        .wall-transition {
+            transition: background-color 0.5s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 min-h-screen">
+    <!-- Header -->
+    <div class="bg-gray-800 p-4 shadow-lg">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-white">DecorAR</h1>
+                <p class="text-gray-400 text-sm">Seu Assistente de Decoração</p>
             </div>
-          </div>
-        </div>
-
-        {/* Side Panel */}
-        <div className="w-80 bg-gray-800 p-6 overflow-y-auto">
-          <h2 className="text-white text-xl font-bold mb-6">Ferramentas</h2>
-
-          {/* Mode Buttons */}
-          <div className="space-y-3 mb-6">
-            <button
-              onClick={() => setActiveMode(activeMode === 'color' ? null : 'color')}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition ${
-                activeMode === 'color' 
-                  ? 'bg-blue-600 text-white' 
-                  : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-              }`}
-            >
-              <Palette size={20} />
-              <span className="font-medium">Mudar Cor</span>
+            <button onclick="resetAll()" class="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 4v6h6M23 20v-6h-6"/>
+                    <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/>
+                </svg>
+                Resetar
             </button>
-
-            <button
-              onClick={() => {
-                setShowMeasurements(!showMeasurements);
-                setActiveMode(null);
-              }}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition ${
-                showMeasurements 
-                  ? 'bg-blue-600 text-white' 
-                  : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-              }`}
-            >
-              <Ruler size={20} />
-              <span className="font-medium">Medir Parede</span>
-            </button>
-
-            <button
-              onClick={() => setActiveMode(activeMode === 'frames' ? null : 'frames')}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition ${
-                activeMode === 'frames' 
-                  ? 'bg-blue-600 text-white' 
-                  : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-              }`}
-            >
-              <Frame size={20} />
-              <span className="font-medium">Adicionar Quadros</span>
-            </button>
-          </div>
-
-          {/* Color Picker */}
-          {activeMode === 'color' && (
-            <div className="bg-gray-700 p-4 rounded-lg">
-              <h3 className="text-white font-medium mb-3">Escolha uma cor:</h3>
-              <div className="grid grid-cols-5 gap-2">
-                {colors.map(color => (
-                  <button
-                    key={color.hex}
-                    onClick={() => setWallColor(color.hex)}
-                    className={`aspect-square rounded-lg border-2 transition hover:scale-110 ${
-                      wallColor === color.hex ? 'border-blue-500 ring-2 ring-blue-300' : 'border-gray-600'
-                    }`}
-                    style={{ backgroundColor: color.hex }}
-                    title={color.name}
-                  />
-                ))}
-              </div>
-              <div className="mt-3 text-sm text-gray-300 text-center">
-                Cor atual: {colors.find(c => c.hex === wallColor)?.name || 'Personalizada'}
-              </div>
-            </div>
-          )}
-
-          {/* Frame Gallery */}
-          {activeMode === 'frames' && (
-            <div className="bg-gray-700 p-4 rounded-lg">
-              <h3 className="text-white font-medium mb-3">Escolha um quadro:</h3>
-              <div className="grid grid-cols-2 gap-3">
-                {frameImages.map(frame => (
-                  <button
-                    key={frame.id}
-                    onClick={() => addFrame(frame)}
-                    className="bg-gray-600 hover:bg-gray-500 p-4 rounded-lg transition flex flex-col items-center gap-2"
-                  >
-                    <div className="text-4xl">{frame.emoji}</div>
-                    <span className="text-white text-xs">{frame.name}</span>
-                    <Plus size={16} className="text-gray-400" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Frame Controls */}
-          {selectedFrame && (
-            <div className="bg-gray-700 p-4 rounded-lg mt-4">
-              <h3 className="text-white font-medium mb-3">Controlar Quadro:</h3>
-              
-              <div className="mb-3">
-                <p className="text-gray-400 text-sm mb-2">Posição:</p>
-                <div className="grid grid-cols-3 gap-2">
-                  <div></div>
-                  <button 
-                    onClick={() => moveFrame(selectedFrame, 'up')}
-                    className="bg-gray-600 hover:bg-gray-500 p-2 rounded text-white"
-                  >
-                    ↑
-                  </button>
-                  <div></div>
-                  <button 
-                    onClick={() => moveFrame(selectedFrame, 'left')}
-                    className="bg-gray-600 hover:bg-gray-500 p-2 rounded text-white"
-                  >
-                    ←
-                  </button>
-                  <div></div>
-                  <button 
-                    onClick={() => moveFrame(selectedFrame, 'right')}
-                    className="bg-gray-600 hover:bg-gray-500 p-2 rounded text-white"
-                  >
-                    →
-                  </button>
-                  <div></div>
-                  <button 
-                    onClick={() => moveFrame(selectedFrame, 'down')}
-                    className="bg-gray-600 hover:bg-gray-500 p-2 rounded text-white"
-                  >
-                    ↓
-                  </button>
-                  <div></div>
-                </div>
-              </div>
-
-              <div>
-                <p className="text-gray-400 text-sm mb-2">Tamanho:</p>
-                <div className="flex gap-2">
-                  <button 
-                    onClick={() => scaleFrame(selectedFrame, -0.1)}
-                    className="flex-1 bg-gray-600 hover:bg-gray-500 p-2 rounded text-white"
-                  >
-                    -
-                  </button>
-                  <button 
-                    onClick={() => scaleFrame(selectedFrame, 0.1)}
-                    className="flex-1 bg-gray-600 hover:bg-gray-500 p-2 rounded text-white"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-
-              <button
-                onClick={() => removeFrame(selectedFrame)}
-                className="w-full mt-3 bg-red-600 hover:bg-red-700 p-2 rounded text-white flex items-center justify-center gap-2"
-              >
-                <X size={16} />
-                Remover
-              </button>
-            </div>
-          )}
-
-          {/* Instructions */}
-          <div className="bg-blue-900 bg-opacity-50 p-4 rounded-lg mt-6">
-            <h3 className="text-blue-200 font-medium mb-2">Como usar:</h3>
-            <ul className="text-blue-100 text-sm space-y-1">
-              <li>🎨 Clique em cores para mudar a parede</li>
-              <li>📏 Ative para ver as medidas</li>
-              <li>🖼️ Adicione e posicione quadros</li>
-              <li>↔️ Use os controles para ajustar</li>
-            </ul>
-          </div>
         </div>
-      </div>
     </div>
-  );
-};
 
-export default DecorAR;
+    <!-- Main Content -->
+    <div class="flex flex-col lg:flex-row">
+        <!-- Wall Simulation -->
+        <div class="flex-1 p-8 flex items-center justify-center">
+            <div class="relative w-full max-w-4xl aspect-video rounded-lg shadow-2xl overflow-hidden border-8 border-gray-700">
+                <!-- Wall -->
+                <div id="wall" class="absolute inset-0 wall-transition" style="background-color: #F5F5DC;">
+                    <!-- Baseboard -->
+                    <div class="absolute bottom-0 left-0 right-0 h-12 bg-white opacity-90"></div>
+                    
+                    <!-- Measurements -->
+                    <div id="measurements" class="hidden">
+                        <!-- Width -->
+                        <div class="absolute top-4 left-1/2 transform -translate-x-1/2">
+                            <div class="bg-black bg-opacity-75 text-white px-4 py-2 rounded-lg text-sm font-bold">
+                                3,40 m
+                            </div>
+                            <div class="absolute -top-8 left-0 right-0 h-px bg-red-500"></div>
+                            <div class="absolute -top-8 left-0 w-px h-4 bg-red-500"></div>
+                            <div class="absolute -top-8 right-0 w-px h-4 bg-red-500"></div>
+                        </div>
+
+                        <!-- Height -->
+                        <div class="absolute right-4 top-1/2 transform -translate-y-1/2">
+                            <div class="bg-black bg-opacity-75 text-white px-4 py-2 rounded-lg text-sm font-bold">
+                                2,80 m
+                            </div>
+                            <div class="absolute top-0 -right-8 bottom-0 w-px bg-red-500"></div>
+                            <div class="absolute -right-8 top-0 w-4 h-px bg-red-500"></div>
+                            <div class="absolute -right-8 bottom-0 w-4 h-px bg-red-500"></div>
+                        </div>
+
+                        <!-- Area -->
+                        <div class="absolute bottom-20 left-1/2 transform -translate-x-1/2">
+                            <div class="bg-blue-600 text-white px-6 py-3 rounded-lg font-bold text-lg shadow-lg">
+                                Área: 9,52 m²
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Frames Container -->
+                    <div id="framesContainer"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Side Panel -->
+        <div class="w-full lg:w-80 bg-gray-800 p-6 overflow-y-auto">
+            <h2 class="text-white text-xl font-bold mb-6">Ferramentas</h2>
+
+            <!-- Mode Buttons -->
+            <div class="space-y-3 mb-6">
+                <button onclick="toggleMode('color')" id="colorBtn" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition bg-gray-700 text-gray-300 hover:bg-gray-600">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="13.5" cy="6.5" r=".5"/>
+                        <circle cx="17.5" cy="10.5" r=".5"/>
+                        <circle cx="8.5" cy="7.5" r=".5"/>
+                        <circle cx="6.5" cy="12.5" r=".5"/>
+                        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+                    </svg>
+                    <span class="font-medium">Mudar Cor</span>
+                </button>
+
+                <button onclick="toggleMeasurements()" id="measureBtn" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition bg-gray-700 text-gray-300 hover:bg-gray-600">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/>
+                        <path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/>
+                    </svg>
+                    <span class="font-medium">Medir Parede</span>
+                </button>
+
+                <button onclick="toggleMode('frames')" id="framesBtn" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition bg-gray-700 text-gray-300 hover:bg-gray-600">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="22" x2="2" y1="6" y2="6"/>
+                        <line x1="22" x2="2" y1="18" y2="18"/>
+                        <line x1="6" x2="6" y1="2" y2="22"/>
+                        <line x1="18" x2="18" y1="2" y2="22"/>
+                    </svg>
+                    <span class="font-medium">Adicionar Quadros</span>
+                </button>
+            </div>
+
+            <!-- Color Picker -->
+            <div id="colorPanel" class="hidden bg-gray-700 p-4 rounded-lg mb-4">
+                <h3 class="text-white font-medium mb-3">Escolha uma cor:</h3>
+                <div class="grid grid-cols-5 gap-2" id="colorGrid"></div>
+                <div class="mt-3 text-sm text-gray-300 text-center" id="colorName">
+                    Cor atual: Bege
+                </div>
+            </div>
+
+            <!-- Frame Gallery -->
+            <div id="framesPanel" class="hidden bg-gray-700 p-4 rounded-lg mb-4">
+                <h3 class="text-white font-medium mb-3">Escolha um quadro:</h3>
+                <div class="grid grid-cols-2 gap-3" id="frameGrid"></div>
+            </div>
+
+            <!-- Frame Controls -->
+            <div id="frameControls" class="hidden bg-gray-700 p-4 rounded-lg mb-4">
+                <h3 class="text-white font-medium mb-3">Controlar Quadro:</h3>
+                
+                <div class="mb-3">
+                    <p class="text-gray-400 text-sm mb-2">Posição:</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div></div>
+                        <button onclick="moveFrame('up')" class="bg-gray-600 hover:bg-gray-500 p-2 rounded text-white font-bold">↑</button>
+                        <div></div>
+                        <button onclick="moveFrame('left')" class="bg-gray-600 hover:bg-gray-500 p-2 rounded text-white font-bold">←</button>
+                        <div></div>
+                        <button onclick="moveFrame('right')" class="bg-gray-600 hover:bg-gray-500 p-2 rounded text-white font-bold">→</button>
+                        <div></div>
+                        <button onclick="moveFrame('down')" class="bg-gray-600 hover:bg-gray-500 p-2 rounded text-white font-bold">↓</button>
+                        <div></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <p class="text-gray-400 text-sm mb-2">Tamanho:</p>
+                    <div class="flex gap-2">
+                        <button onclick="scaleFrame(-0.1)" class="flex-1 bg-gray-600 hover:bg-gray-500 p-2 rounded text-white font-bold">-</button>
+                        <button onclick="scaleFrame(0.1)" class="flex-1 bg-gray-600 hover:bg-gray-500 p-2 rounded text-white font-bold">+</button>
+                    </div>
+                </div>
+
+                <button onclick="removeSelectedFrame()" class="w-full bg-red-600 hover:bg-red-700 p-2 rounded text-white flex items-center justify-center gap-2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                    Remover
+                </button>
+            </div>
+
+            <!-- Instructions -->
+            <div class="bg-blue-900 bg-opacity-50 p-4 rounded-lg">
+                <h3 class="text-blue-200 font-medium mb-2">Como usar:</h3>
+                <ul class="text-blue-100 text-sm space-y-1">
+                    <li>🎨 Clique em cores para mudar a parede</li>
+                    <li>📏 Ative para ver as medidas</li>
+                    <li>🖼️ Adicione e posicione quadros</li>
+                    <li>↔️ Use os controles para ajustar</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let activeMode = null;
+        let currentColor = '#F5F5DC';
+        let showMeasurements = false;
+        let frames = [];
+        let selectedFrameId = null;
+
+        // Colors
+        const colors = [
+            { name: 'Bege', hex: '#F5F5DC' },
+            { name: 'Branco', hex: '#FFFFFF' },
+            { name: 'Cinza Claro', hex: '#E8E8E8' },
+            { name: 'Azul Claro', hex: '#B0E0E6' },
+            { name: 'Verde Menta', hex: '#C7EAE4' },
+            { name: 'Rosa Claro', hex: '#FFE4E1' },
+            { name: 'Amarelo Suave', hex: '#FFF8DC' },
+            { name: 'Lavanda', hex: '#E6E6FA' },
+            { name: 'Pêssego', hex: '#FFDAB9' },
+            { name: 'Cinza Médio', hex: '#D3D3D3' },
+        ];
+
+        // Frame templates
+        const frameTemplates = [
+            { id: 1, name: 'Paisagem', emoji: '🏔️', size: 'large' },
+            { id: 2, name: 'Abstrato', emoji: '🎨', size: 'medium' },
+            { id: 3, name: 'Floral', emoji: '🌸', size: 'medium' },
+            { id: 4, name: 'Geométrico', emoji: '◆', size: 'small' },
+            { id: 5, name: 'Retrato', emoji: '👤', size: 'medium' },
+            { id: 6, name: 'Mar', emoji: '🌊', size: 'large' },
+        ];
+
+        // Initialize
+        function init() {
+            renderColorGrid();
+            renderFrameGrid();
+        }
+
+        function renderColorGrid() {
+            const grid = document.getElementById('colorGrid');
+            grid.innerHTML = colors.map(color => `
+                <button 
+                    onclick="setWallColor('${color.hex}', '${color.name}')"
+                    class="aspect-square rounded-lg border-2 transition hover:scale-110 ${currentColor === color.hex ? 'border-blue-500 ring-2 ring-blue-300' : 'border-gray-600'}"
+                    style="background-color: ${color.hex}"
+                    title="${color.name}"
+                ></button>
+            `).join('');
+        }
+
+        function renderFrameGrid() {
+            const grid = document.getElementById('frameGrid');
+            grid.innerHTML = frameTemplates.map(frame => `
+                <button 
+                    onclick="addFrame(${frame.id})"
+                    class="bg-gray-600 hover:bg-gray-500 p-4 rounded-lg transition flex flex-col items-center gap-2"
+                >
+                    <div class="text-4xl">${frame.emoji}</div>
+                    <span class="text-white text-xs">${frame.name}</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-gray-400">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                </button>
+            `).join('');
+        }
+
+        function toggleMode(mode) {
+            if (activeMode === mode) {
+                activeMode = null;
+            } else {
+                activeMode = mode;
+            }
+            updateUI();
+        }
+
+        function toggleMeasurements() {
+            showMeasurements = !showMeasurements;
+            document.getElementById('measurements').classList.toggle('hidden', !showMeasurements);
+            updateButtonState('measureBtn', showMeasurements);
+        }
+
+        function setWallColor(hex, name) {
+            currentColor = hex;
+            document.getElementById('wall').style.backgroundColor = hex;
+            document.getElementById('colorName').textContent = `Cor atual: ${name}`;
+            renderColorGrid();
+        }
+
+        function addFrame(templateId) {
+            const template = frameTemplates.find(f => f.id === templateId);
+            const newFrame = {
+                ...template,
+                id: Date.now(),
+                x: 50,
+                y: 40,
+                scale: 1
+            };
+            frames.push(newFrame);
+            selectedFrameId = newFrame.id;
+            renderFrames();
+            updateUI();
+        }
+
+        function renderFrames() {
+            const container = document.getElementById('framesContainer');
+            container.innerHTML = frames.map(frame => {
+                const size = getFrameSize(frame.size, frame.scale);
+                return `
+                    <div 
+                        id="frame-${frame.id}"
+                        class="frame absolute cursor-pointer ${selectedFrameId === frame.id ? 'ring-4 ring-blue-500' : ''}"
+                        style="
+                            left: ${frame.x}%;
+                            top: ${frame.y}%;
+                            width: ${size}px;
+                            height: ${size * 0.75}px;
+                            transform: translate(-50%, -50%);
+                        "
+                        onclick="selectFrame(${frame.id})"
+                    >
+                        <div class="relative w-full h-full bg-white rounded-sm shadow-2xl border-8 border-gray-800 flex items-center justify-center">
+                            <span style="font-size: ${size * 0.4}px">${frame.emoji}</span>
+                            <button 
+                                onclick="event.stopPropagation(); removeFrame(${frame.id})"
+                                class="absolute -top-3 -right-3 bg-red-600 text-white rounded-full p-1 hover:bg-red-700"
+                            >
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="absolute -bottom-6 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded whitespace-nowrap">
+                            ${frame.name}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getFrameSize(size, scale) {
+            const sizes = {
+                small: 80,
+                medium: 120,
+                large: 180
+            };
+            return (sizes[size] || sizes.medium) * scale;
+        }
+
+        function selectFrame(id) {
+            selectedFrameId = id;
+            renderFrames();
+            updateUI();
+        }
+
+        function removeFrame(id) {
+            frames = frames.filter(f => f.id !== id);
+            if (selectedFrameId === id) selectedFrameId = null;
+            renderFrames();
+            updateUI();
+        }
+
+        function removeSelectedFrame() {
+            if (selectedFrameId) removeFrame(selectedFrameId);
+        }
+
+        function moveFrame(direction) {
+            if (!selectedFrameId) return;
+            frames = frames.map(f => {
+                if (f.id === selectedFrameId) {
+                    switch(direction) {
+                        case 'up': return { ...f, y: Math.max(5, f.y - 5) };
+                        case 'down': return { ...f, y: Math.min(85, f.y + 5) };
+                        case 'left': return { ...f, x: Math.max(5, f.x - 5) };
+                        case 'right': return { ...f, x: Math.min(85, f.x + 5) };
+                    }
+                }
+                return f;
+            });
+            renderFrames();
+        }
+
+        function scaleFrame(delta) {
+            if (!selectedFrameId) return;
+            frames = frames.map(f => {
+                if (f.id === selectedFrameId) {
+                    return { ...f, scale: Math.max(0.5, Math.min(2, f.scale + delta)) };
+                }
+                return f;
+            });
+            renderFrames();
+        }
+
+        function resetAll() {
+            currentColor = '#F5F5DC';
+            frames = [];
+            selectedFrameId = null;
+            showMeasurements = false;
+            activeMode = null;
+            
+            document.getElementById('wall').style.backgroundColor = currentColor;
+            document.getElementById('measurements').classList.add('hidden');
+            document.getElementById('colorName').textContent = 'Cor atual: Bege';
+            
+            renderColorGrid();
+            renderFrames();
+            updateUI();
+        }
+
+        function updateUI() {
+            // Update panels
+            document.getElementById('colorPanel').classList.toggle('hidden', activeMode !== 'color');
+            document.getElementById('framesPanel').classList.toggle('hidden', activeMode !== 'frames');
+            document.getElementById('frameControls').classList.toggle('hidden', !selectedFrameId);
+            
+            // Update buttons
+            updateButtonState('colorBtn', activeMode === 'color');
+            updateButtonState('framesBtn', activeMode === 'frames');
+        }
+
+        function updateButtonState(btnId, active) {
+            const btn = document.getElementById(btnId);
+            if (active) {
+                btn.classList.remove('bg-gray-700', 'text-gray-300', 'hover:bg-gray-600');
+                btn.classList.add('bg-blue-600', 'text-white');
+            } else {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('bg-gray-700', 'text-gray-300', 'hover:bg-gray-600');
+            }
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>

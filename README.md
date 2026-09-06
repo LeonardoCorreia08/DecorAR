@@ -1,10 +1,10 @@
-# 📄 README.md - DecorAR
+# - DecorAR
 
 O **DecorAR** é uma aplicação web interativa baseada em Realidade Aumentada (RA) voltada para design de interiores e decoração. Utilizando a câmera do dispositivo em tempo real, a ferramenta permite testar cores de paredes, visualizar medidas simuladas do ambiente e posicionar quadros decorativos dinamicamente.
 
 ---
 
-## ✨ Funcionalidades
+##  Funcionalidades
 
 1. **Simulação de Cores nas Paredes (`Cor`):**
    * Aplicação de filtros cromáticos sobre o vídeo da câmera com suporte a múltiplas cores (Bege, Branco, Cinza, Tons Pastéis, etc.).

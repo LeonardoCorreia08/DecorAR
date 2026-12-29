@@ -253,6 +253,10 @@
             initCamera();
             renderColorGrid();
             renderFrameGrid();
+            document.getElementById('measurementInput').addEventListener('pointerdown', handleMeasurementTap);
+            window.addEventListener('resize', renderMeasurementMarks);
+            document.getElementById('measurementInput').style.pointerEvents = 'none';
+            renderMeasurementPanel();
         }
 
         function renderColorGrid() {
@@ -455,6 +459,188 @@
 
         function updateButtonState(btnId, active) {
             document.getElementById(btnId).classList.toggle('active', Boolean(active));
+        }
+
+        // Medição calibrada no plano da superfície.
+        let measurementPixelsPerMeter = 0;
+        let measurementReferenceMeters = 1;
+        let measurementStage = 'calibrate';
+        let measurementAxis = 'width';
+        let measurementTapPoints = [];
+        let measurementSegments = [];
+        let measurementValues = { width: null, height: null };
+
+        function formatMeters(value) {
+            return value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m';
+        }
+
+        function beginMeasurementCalibration() {
+            const centimeters = Number(document.getElementById('measurementReferenceCm').value);
+            const instructions = document.getElementById('measurementInstructions');
+            if (!Number.isFinite(centimeters) || centimeters <= 0 || centimeters > 2000) {
+                instructions.textContent = 'Informe uma medida válida entre 1 e 2000 centímetros.';
+                return;
+            }
+            measurementReferenceMeters = centimeters / 100;
+            measurementStage = 'calibrate';
+            measurementTapPoints = [];
+            measurementSegments = [];
+            measurementValues = { width: null, height: null };
+            instructions.textContent = 'Calibração: toque na imagem no primeiro extremo da medida conhecida.';
+            renderMeasurementMarks();
+            renderMeasurementPanel();
+        }
+
+        function selectMeasurementAxis(axis) {
+            if (!measurementPixelsPerMeter) {
+                document.getElementById('measurementInstructions').textContent = 'Faça a calibração antes de medir largura ou altura.';
+                return;
+            }
+            measurementAxis = axis;
+            measurementStage = 'measure';
+            measurementTapPoints = [];
+            renderMeasurementPanel();
+            renderMeasurementMarks();
+        }
+
+        function handleMeasurementTap(event) {
+            if (!showMeasurements || !['calibrate', 'measure'].includes(measurementStage)) return;
+            event.preventDefault();
+            const rect = document.getElementById('videoContainer').getBoundingClientRect();
+            measurementTapPoints.push({ x: event.clientX - rect.left, y: event.clientY - rect.top });
+            renderMeasurementMarks();
+
+            if (measurementTapPoints.length === 1) {
+                document.getElementById('measurementInstructions').textContent =
+                    measurementStage === 'calibrate'
+                        ? 'Agora toque no segundo extremo da mesma medida conhecida.'
+                        : 'Agora toque no ponto final para concluir a medição.';
+                return;
+            }
+
+            const [first, second] = measurementTapPoints;
+            const pixelDistance = Math.hypot(second.x - first.x, second.y - first.y);
+            if (pixelDistance < 12) {
+                measurementTapPoints = [];
+                document.getElementById('measurementInstructions').textContent = 'Os pontos ficaram muito próximos. Marque novamente dois extremos mais afastados.';
+                renderMeasurementMarks();
+                return;
+            }
+
+            if (measurementStage === 'calibrate') {
+                measurementPixelsPerMeter = pixelDistance / measurementReferenceMeters;
+                measurementSegments = [{
+                    first, second,
+                    label: 'Referência: ' + formatMeters(measurementReferenceMeters),
+                    kind: 'calibration'
+                }];
+                measurementValues = { width: null, height: null };
+                measurementStage = 'measure';
+                measurementAxis = 'width';
+                document.getElementById('measurementInstructions').textContent =
+                    'Escala calibrada. Agora marque os dois extremos da largura na mesma parede.';
+            } else {
+                const measured = pixelDistance / measurementPixelsPerMeter;
+                const axisName = measurementAxis === 'width' ? 'Largura: ' : 'Altura: ';
+                measurementValues[measurementAxis] = measured;
+                measurementSegments.push({ first, second, label: axisName + formatMeters(measured), kind: measurementAxis });
+                if (measurementAxis === 'width') {
+                    measurementAxis = 'height';
+                    document.getElementById('measurementInstructions').textContent =
+                        'Largura registrada. Agora marque os dois extremos da altura na mesma superfície.';
+                } else {
+                    document.getElementById('measurementInstructions').textContent =
+                        'Medidas registradas. A área aproximada foi calculada abaixo.';
+                }
+            }
+
+            measurementTapPoints = [];
+            renderMeasurementPanel();
+            renderMeasurementMarks();
+        }
+
+        function renderMeasurementPanel() {
+            const calibrationControls = document.getElementById('calibrationControls');
+            const axisControls = document.getElementById('measurementAxisControls');
+            const instructions = document.getElementById('measurementInstructions');
+            const result = document.getElementById('measurementResult');
+            const widthButton = document.getElementById('measureWidthBtn');
+            const heightButton = document.getElementById('measureHeightBtn');
+
+            calibrationControls.classList.toggle('hidden', Boolean(measurementPixelsPerMeter));
+            axisControls.classList.toggle('hidden', !measurementPixelsPerMeter);
+            widthButton.classList.toggle('active', measurementAxis === 'width');
+            heightButton.classList.toggle('active', measurementAxis === 'height');
+
+            if (!measurementPixelsPerMeter && measurementStage === 'calibrate' &&
+                !instructions.textContent.includes('Calibração:') &&
+                !instructions.textContent.includes('Informe uma medida válida')) {
+                instructions.textContent = 'Informe uma medida conhecida e toque nos dois extremos dela na imagem.';
+            } else if (measurementStage === 'measure' && measurementTapPoints.length === 0 &&
+                       measurementPixelsPerMeter && !measurementValues[measurementAxis]) {
+                instructions.textContent = 'Toque nos dois extremos da ' + (measurementAxis === 'width' ? 'largura' : 'altura') + ' na mesma superfície.';
+            }
+
+            const widthText = measurementValues.width === null ? '—' : formatMeters(measurementValues.width);
+            const heightText = measurementValues.height === null ? '—' : formatMeters(measurementValues.height);
+            const area = measurementValues.width !== null && measurementValues.height !== null
+                ? measurementValues.width * measurementValues.height : null;
+
+            if (!measurementPixelsPerMeter) {
+                result.textContent = 'Aguardando calibração da escala.';
+            } else if (area !== null) {
+                result.innerHTML = '<strong>Área aproximada: ' +
+                    area.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
+                    ' m²</strong><br>Largura: ' + widthText + ' · Altura: ' + heightText;
+            } else {
+                result.textContent = 'Largura: ' + widthText + ' · Altura: ' + heightText;
+            }
+        }
+
+        function renderMeasurementMarks() {
+            const svg = document.getElementById('measurementSvg');
+            if (!svg) return;
+            const rect = document.getElementById('videoContainer').getBoundingClientRect();
+            svg.setAttribute('viewBox', '0 0 ' + rect.width + ' ' + rect.height);
+            const segmentMarkup = measurementSegments.map(segment => {
+                const middleX = (segment.first.x + segment.second.x) / 2;
+                const middleY = (segment.first.y + segment.second.y) / 2 - 12;
+                return '<g><line class="measurement-line-svg" x1="' + segment.first.x + '" y1="' + segment.first.y +
+                    '" x2="' + segment.second.x + '" y2="' + segment.second.y + '"/>' +
+                    '<circle class="measurement-point-svg" cx="' + segment.first.x + '" cy="' + segment.first.y + '" r="6"/>' +
+                    '<circle class="measurement-point-svg" cx="' + segment.second.x + '" cy="' + segment.second.y + '" r="6"/>' +
+                    '<text class="measurement-label-svg" x="' + middleX + '" y="' + middleY + '">' + segment.label + '</text></g>';
+            }).join('');
+            let pendingMarkup = '';
+            if (measurementTapPoints.length) {
+                const point = measurementTapPoints[0];
+                pendingMarkup = '<circle class="measurement-point-svg" cx="' + point.x + '" cy="' + point.y + '" r="8"/>';
+            }
+            svg.innerHTML = segmentMarkup + pendingMarkup;
+        }
+
+        function clearMeasurementResults() {
+            measurementSegments = measurementSegments.filter(segment => segment.kind === 'calibration');
+            measurementTapPoints = [];
+            measurementValues = { width: null, height: null };
+            measurementAxis = 'width';
+            measurementStage = measurementPixelsPerMeter ? 'measure' : 'calibrate';
+            renderMeasurementPanel();
+            renderMeasurementMarks();
+        }
+
+        function resetMeasurementCalibration() {
+            measurementPixelsPerMeter = 0;
+            measurementReferenceMeters = 1;
+            measurementStage = 'calibrate';
+            measurementAxis = 'width';
+            measurementTapPoints = [];
+            measurementSegments = [];
+            measurementValues = { width: null, height: null };
+            document.getElementById('measurementInstructions').textContent =
+                'Informe uma medida conhecida e toque nos dois extremos dela na imagem.';
+            renderMeasurementPanel();
+            renderMeasurementMarks();
         }
 
         // Initialize

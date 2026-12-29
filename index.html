@@ -3,86 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DecorAR - Realidade Aumentada Real</title>
+    <meta name="theme-color" content="#11171b">
+    <meta name="description" content="Experimente cores e decoração no seu ambiente com o DecorAR.">
+    <title>DecorAR — Redecore antes de transformar</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            overflow: hidden;
-        }
-        #videoContainer {
-            position: relative;
-            width: 100vw;
-            height: 100vh;
-            overflow: hidden;
-        }
-        #video {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            min-width: 100%;
-            min-height: 100%;
-            width: auto;
-            height: auto;
-            object-fit: cover;
-        }
-        #overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-        }
-        #colorOverlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            mix-blend-mode: multiply;
-            pointer-events: none;
-        }
-        .frame {
-            position: absolute;
-            cursor: move;
-            user-select: none;
-            pointer-events: auto;
-            transition: transform 0.1s ease;
-        }
-        .frame:active {
-            transform: scale(1.05);
-        }
-        .control-panel {
-            pointer-events: auto;
-        }
-        .measurement-line {
-            position: absolute;
-            background: red;
-            pointer-events: none;
-        }
-        .measurement-text {
-            position: absolute;
-            background: rgba(0, 0, 0, 0.8);
-            color: white;
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 14px;
-            pointer-events: none;
-        }
-    </style>
+    <style>:root{color-scheme:dark;--ink:#f7f4ef;--glass:rgba(21,25,29,.78);--line:rgba(255,255,255,.12);--accent:#d6b98c}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#0a0d10;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow:hidden}button,input{font:inherit}button{-webkit-tap-highlight-color:transparent}
+#videoContainer{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#253039 0%,#10171c 65%,#090c0f 100%)}#video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:none}#videoContainer:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 28%,transparent 66%,rgba(0,0,0,.22))}
+#overlay,#colorOverlay{position:absolute;inset:0;width:100%;height:100%}#overlay{z-index:2;pointer-events:none}#colorOverlay{z-index:1;mix-blend-mode:multiply;pointer-events:none;transition:background-color .25s,opacity .25s}
+.frame{position:absolute;cursor:grab;user-select:none;pointer-events:auto;touch-action:none;filter:drop-shadow(0 12px 24px rgba(0,0,0,.3))}.frame:active{cursor:grabbing}.control-panel{pointer-events:auto}.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);box-shadow:0 18px 55px rgba(0,0,0,.28)}
+.top-shell{top:max(14px,env(safe-area-inset-top));left:clamp(12px,3vw,34px);right:clamp(12px,3vw,34px);max-width:760px;margin-inline:auto}.top-card{border-radius:24px;padding:16px}.brand-mark{width:42px;height:42px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#ead5b2,#b58d60);color:#22201c;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.eyebrow{color:#d7c3a5;font-size:10px;letter-spacing:.19em;text-transform:uppercase;font-weight:800}.mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.mode-btn{min-height:66px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.055);border-radius:16px;color:#e9e5df;display:flex;align-items:center;justify-content:center;gap:8px;flex-direction:column;font-size:12px;font-weight:650;transition:background .2s,border-color .2s,transform .2s}.mode-btn svg{width:19px;height:19px;opacity:.9}.mode-btn:hover{background:rgba(255,255,255,.11);transform:translateY(-1px)}.mode-btn.active{background:rgba(214,185,140,.19);border-color:rgba(214,185,140,.62);color:#f4dfbf}
+.icon-btn{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid var(--line);color:white;transition:.2s}.icon-btn:hover{background:rgba(255,255,255,.14)}.bottom-panel{left:clamp(12px,3vw,34px);right:clamp(12px,3vw,34px);bottom:max(14px,env(safe-area-inset-bottom));max-width:760px;margin-inline:auto}
+.panel-card{border-radius:24px;padding:18px;max-height:min(42vh,360px);overflow-y:auto}.section-title{color:#fff;font-size:14px;font-weight:750;letter-spacing:-.01em}.section-subtitle{color:#aaa49c;font-size:11px;margin-top:3px}.color-swatch{border:2px solid rgba(255,255,255,.23);border-radius:14px;aspect-ratio:1;position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);transition:transform .18s,border-color .18s}.color-swatch:hover{transform:scale(1.06)}.color-swatch.selected{border-color:#e4c69b;box-shadow:0 0 0 3px rgba(228,198,155,.25)}.color-swatch.selected:after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:#24201a;font-weight:900;text-shadow:0 1px 4px rgba(255,255,255,.5)}.range{accent-color:#d6b98c;width:100%}
+.frame-option{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:11px 8px;display:flex;flex-direction:column;align-items:center;gap:7px;color:#f6f1e8;transition:.2s}.frame-option:hover{background:rgba(214,185,140,.14);border-color:rgba(214,185,140,.5);transform:translateY(-2px)}.frame-option .preview{width:42px;height:34px;background:#f0e8da;border:5px solid #5b4635;box-shadow:0 5px 12px rgba(0,0,0,.25);display:grid;place-items:center;font-size:17px}.frame-controls-card{width:190px;border-radius:20px;padding:13px}.tool-key{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:10px;color:white;min-height:36px}.tool-key:hover{background:rgba(255,255,255,.16)}.danger-btn{background:rgba(190,70,61,.2);border:1px solid rgba(227,112,99,.35);color:#ffd5cf;border-radius:12px}.danger-btn:hover{background:rgba(190,70,61,.35)}
+.measurement-line{position:absolute;background:#e4c69b;pointer-events:none;box-shadow:0 0 8px rgba(0,0,0,.55)}.measurement-text{position:absolute;background:rgba(18,22,25,.82);border:1px solid rgba(228,198,155,.55);color:white;padding:7px 12px;border-radius:999px;font-weight:750;font-size:12px;letter-spacing:.02em;pointer-events:none;backdrop-filter:blur(12px)}#measurementsContainer{z-index:3;pointer-events:none}#loadingScreen{background:radial-gradient(ellipse at 50% 40%,#27343c,#0b1014 72%)}.loader-ring{width:56px;height:56px;border-radius:50%;border:2px solid rgba(214,185,140,.2);border-top-color:#d6b98c;animation:spin 1s linear infinite;margin:0 auto 22px}@keyframes spin{to{transform:rotate(360deg)}}.status-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#d9d3ca;font-size:10px;font-weight:650}.status-dot{width:6px;height:6px;border-radius:50%;background:#c9a879;box-shadow:0 0 10px #c9a879}
+@media(min-width:760px){.top-shell{left:28px;right:auto;width:340px;margin:0}.bottom-panel{left:28px;right:auto;width:340px;margin:0}.top-card{padding:18px}.mode-grid{gap:8px}.mode-btn{min-height:72px}}@media(max-width:420px){.top-card{padding:13px;border-radius:20px}.mode-btn{min-height:59px;font-size:11px}.panel-card{padding:15px;border-radius:20px}.color-grid{gap:7px!important}.frame-controls-card{width:168px}.brand-mark{width:38px;height:38px;border-radius:13px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
 </head>
-<body class="bg-black">
+<body>
     <!-- Loading Screen -->
-    <div id="loadingScreen" class="fixed inset-0 bg-gray-900 flex items-center justify-center z-50">
-        <div class="text-center">
-            <div class="inline-block animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500 mb-4"></div>
-            <h2 class="text-white text-xl mb-2">Inicializando Câmera...</h2>
-            <p class="text-gray-400 text-sm">Permita o acesso à câmera quando solicitado</p>
+    <div id="loadingScreen" class="fixed inset-0 flex items-center justify-center z-50">
+        <div class="text-center px-8">
+            <div class="loader-ring"></div>
+            <div class="eyebrow mb-3">Design em realidade aumentada</div>
+            <h2 class="text-white text-2xl font-semibold mb-2 tracking-tight">Preparando seu espaço</h2>
+            <p class="text-gray-400 text-sm">Permita o acesso à câmera para começar a decorar.</p>
         </div>
     </div>
 
@@ -117,96 +62,42 @@
         </div>
     </div>
 
-    <!-- Controls -->
-    <div class="fixed top-4 left-4 right-4 z-40 control-panel">
-        <div class="bg-gray-800 bg-opacity-90 backdrop-blur-sm rounded-lg p-4 shadow-2xl">
+    <!-- Interface principal -->
+    <div class="fixed z-40 control-panel top-shell">
+        <div class="glass top-card">
             <div class="flex items-center justify-between mb-4">
-                <div>
-                    <h1 class="text-white text-xl font-bold">DecorAR</h1>
-                    <p class="text-gray-400 text-xs">Aponte para uma parede</p>
+                <div class="flex items-center gap-3">
+                    <div class="brand-mark"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M8 21v-7h8v7M7 10h.01M17 10h.01"/></svg></div>
+                    <div><div class="eyebrow">Sua casa, novas possibilidades</div><h1 class="text-white text-xl font-bold tracking-tight leading-tight">DecorAR</h1></div>
                 </div>
-                <button onclick="toggleCamera()" class="px-3 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700">
-                    <svg class="inline w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
+                <button onclick="toggleCamera()" class="icon-btn" aria-label="Reiniciar câmera" title="Reiniciar câmera">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg>
                 </button>
             </div>
-            
-            <!-- Mode Buttons -->
-            <div class="grid grid-cols-3 gap-2">
-                <button onclick="toggleMode('color')" id="colorBtn" class="flex flex-col items-center gap-1 px-3 py-2 rounded-lg bg-gray-700 hover:bg-gray-600 text-white text-xs transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/>
-                        <circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/>
-                        <path stroke-width="2" d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
-                    </svg>
-                    Cor
-                </button>
-                
-                <button onclick="toggleMeasurements()" id="measureBtn" class="flex flex-col items-center gap-1 px-3 py-2 rounded-lg bg-gray-700 hover:bg-gray-600 text-white text-xs transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-width="2" d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/>
-                        <path stroke-width="2" d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/>
-                    </svg>
-                    Medir
-                </button>
-                
-                <button onclick="toggleMode('frames')" id="framesBtn" class="flex flex-col items-center gap-1 px-3 py-2 rounded-lg bg-gray-700 hover:bg-gray-600 text-white text-xs transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <line stroke-width="2" x1="22" x2="2" y1="6" y2="6"/><line stroke-width="2" x1="22" x2="2" y1="18" y2="18"/>
-                        <line stroke-width="2" x1="6" x2="6" y1="2" y2="22"/><line stroke-width="2" x1="18" x2="18" y1="2" y2="22"/>
-                    </svg>
-                    Quadros
-                </button>
+            <div class="flex items-center justify-between mb-3"><span class="text-gray-300 text-xs">Ferramentas de ambiente</span><span class="status-pill"><span class="status-dot"></span>Modo câmera</span></div>
+            <div class="mode-grid">
+                <button onclick="toggleMode('color')" id="colorBtn" class="mode-btn"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.4-3.4 1.7 1.7 0 0 1 1.2-2.9h1.5A3.7 3.7 0 0 0 21 11C21 6.6 17 3 12 3Z"/><path stroke-width="2" d="M7.5 10h.01M10 7.5h.01M14.5 7.5h.01M17 10h.01"/></svg>Cores</button>
+                <button onclick="toggleMeasurements()" id="measureBtn" class="mode-btn"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="1.8" stroke-linejoin="round" d="m4 16 9-11 7 6-9 11z"/><path stroke-width="1.6" d="m11 8 2 2m-5 1 2 2m5-1 2 2"/></svg>Medidas</button>
+                <button onclick="toggleMode('frames')" id="framesBtn" class="mode-btn"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5" stroke-width="1.8"/><path stroke-width="1.6" d="M7 6h10v12H7zM9 15l2.2-2.5 1.8 1.8 1.2-1.2L17 16"/></svg>Quadros</button>
             </div>
         </div>
     </div>
-
-    <!-- Color Palette -->
-    <div id="colorPanel" class="fixed bottom-4 left-4 right-4 z-40 control-panel hidden">
-        <div class="bg-gray-800 bg-opacity-95 backdrop-blur-sm rounded-lg p-4 shadow-2xl">
-            <div class="flex items-center justify-between mb-3">
-                <h3 class="text-white font-medium text-sm">Escolha a Cor da Parede</h3>
-                <div class="flex gap-2">
-                    <input type="range" id="opacitySlider" min="0" max="100" value="60" 
-                           class="w-24" onchange="updateColorOpacity(this.value)">
-                    <span class="text-white text-xs" id="opacityValue">60%</span>
-                </div>
-            </div>
-            <div class="grid grid-cols-5 gap-2" id="colorGrid"></div>
-            <p class="text-gray-400 text-xs mt-2 text-center" id="colorName">Ajuste a intensidade com o controle</p>
+    <div id="colorPanel" class="fixed z-40 control-panel bottom-panel hidden">
+        <div class="glass panel-card">
+            <div class="flex items-start justify-between mb-4"><div><div class="eyebrow mb-1">Personalize</div><h3 class="section-title">Paleta de paredes</h3><p class="section-subtitle">Escolha o tom ideal para o ambiente.</p></div><span class="status-pill" id="opacityValue">60%</span></div>
+            <div class="grid grid-cols-5 gap-2 color-grid mb-4" id="colorGrid"></div>
+            <div class="flex items-center justify-between mb-2"><label for="opacitySlider" class="text-xs text-gray-300">Intensidade da cor</label><span class="text-xs text-gray-400" id="colorName">Bege</span></div>
+            <input type="range" id="opacitySlider" min="0" max="100" value="60" class="range" oninput="updateColorOpacity(this.value)">
         </div>
     </div>
-
-    <!-- Frame Gallery -->
-    <div id="framesPanel" class="fixed bottom-4 left-4 right-4 z-40 control-panel hidden">
-        <div class="bg-gray-800 bg-opacity-95 backdrop-blur-sm rounded-lg p-4 shadow-2xl">
-            <h3 class="text-white font-medium mb-3 text-sm">Adicionar Quadro</h3>
-            <div class="grid grid-cols-3 gap-2" id="frameGrid"></div>
-        </div>
+    <div id="framesPanel" class="fixed z-40 control-panel bottom-panel hidden">
+        <div class="glass panel-card"><div class="eyebrow mb-1">Toque final</div><h3 class="section-title">Escolha uma composição</h3><p class="section-subtitle mb-4">Adicione e arraste o quadro pela tela.</p><div class="grid grid-cols-3 gap-2" id="frameGrid"></div></div>
     </div>
-
-    <!-- Frame Controls -->
-    <div id="frameControls" class="fixed bottom-4 right-4 z-40 control-panel hidden">
-        <div class="bg-gray-800 bg-opacity-95 backdrop-blur-sm rounded-lg p-3 shadow-2xl">
-            <h3 class="text-white font-medium mb-2 text-xs">Ajustar Quadro</h3>
-            <div class="grid grid-cols-3 gap-1 mb-2">
-                <div></div>
-                <button onclick="moveSelectedFrame(0, -10)" class="bg-gray-700 hover:bg-gray-600 p-2 rounded text-white text-xs">↑</button>
-                <div></div>
-                <button onclick="moveSelectedFrame(-10, 0)" class="bg-gray-700 hover:bg-gray-600 p-2 rounded text-white text-xs">←</button>
-                <div></div>
-                <button onclick="moveSelectedFrame(10, 0)" class="bg-gray-700 hover:bg-gray-600 p-2 rounded text-white text-xs">→</button>
-                <div></div>
-                <button onclick="moveSelectedFrame(0, 10)" class="bg-gray-700 hover:bg-gray-600 p-2 rounded text-white text-xs">↓</button>
-            </div>
-            <div class="flex gap-1 mb-2">
-                <button onclick="scaleSelectedFrame(-0.1)" class="flex-1 bg-gray-700 hover:bg-gray-600 p-2 rounded text-white text-xs font-bold">-</button>
-                <button onclick="scaleSelectedFrame(0.1)" class="flex-1 bg-gray-700 hover:bg-gray-600 p-2 rounded text-white text-xs font-bold">+</button>
-            </div>
-            <button onclick="removeSelectedFrame()" class="w-full bg-red-600 hover:bg-red-700 p-2 rounded text-white text-xs">
-                Remover
-            </button>
+    <div id="frameControls" class="fixed z-40 control-panel bottom-panel hidden" style="left:auto;right:clamp(12px,3vw,34px);bottom:max(14px,env(safe-area-inset-bottom));width:auto;margin:0;">
+        <div class="glass frame-controls-card"><div class="eyebrow mb-1">Selecionado</div><h3 class="section-title mb-3">Ajustar quadro</h3>
+            <div class="grid grid-cols-3 gap-1 mb-2"><div></div><button onclick="moveSelectedFrame(0, -10)" class="tool-key">↑</button><div></div><button onclick="moveSelectedFrame(-10, 0)" class="tool-key">←</button><button onclick="moveSelectedFrame(0, 0)" class="tool-key opacity-40" aria-label="Centro">•</button><button onclick="moveSelectedFrame(10, 0)" class="tool-key">→</button><div></div><button onclick="moveSelectedFrame(0, 10)" class="tool-key">↓</button><div></div></div>
+            <div class="flex gap-2 mb-2"><button onclick="scaleSelectedFrame(-0.1)" class="tool-key flex-1 font-bold">−</button><button onclick="scaleSelectedFrame(0.1)" class="tool-key flex-1 font-bold">+</button></div>
+            <button onclick="removeSelectedFrame()" class="danger-btn w-full py-2 text-xs font-semibold">Remover quadro</button>
         </div>
     </div>
 
@@ -289,7 +180,7 @@
             grid.innerHTML = colors.map(color => `
                 <button 
                     onclick="setWallColor('${color.hex}', '${color.name}')"
-                    class="aspect-square rounded-lg border-2 transition hover:scale-110 ${currentColor === color.hex ? 'border-blue-500 ring-2 ring-blue-300' : 'border-gray-600'}"
+                    class="color-swatch ${currentColor === color.hex ? 'selected' : ''}"
                     style="background-color: ${color.hex}"
                     title="${color.name}"
                 ></button>
@@ -301,9 +192,9 @@
             grid.innerHTML = frameTemplates.map(frame => `
                 <button 
                     onclick="addFrame(${frame.id})"
-                    class="bg-gray-700 hover:bg-gray-600 p-3 rounded-lg transition flex flex-col items-center gap-1"
+                    class="frame-option"
                 >
-                    <div class="text-3xl">${frame.emoji}</div>
+                    <div class="preview">${frame.emoji}</div>
                     <span class="text-white text-xs">${frame.name}</span>
                 </button>
             `).join('');
@@ -375,7 +266,7 @@
                 frameEl.style.transform = 'translate(-50%, -50%)';
                 
                 frameEl.innerHTML = `
-                    <div class="relative w-full h-full bg-white rounded-sm shadow-2xl border-8 ${selectedFrameId === frame.id ? 'border-blue-500' : 'border-gray-800'} flex items-center justify-center">
+                    <div class="relative w-full h-full bg-white rounded-sm shadow-2xl border-[7px] ${selectedFrameId === frame.id ? 'border-amber-500' : 'border-stone-700'} flex items-center justify-center">
                         <span style="font-size: ${size * 0.4}px">${frame.emoji}</span>
                     </div>
                 `;

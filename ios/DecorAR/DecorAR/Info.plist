@@ -2,6 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>CFBundleDevelopmentRegion</key><string>pt-BR</string>
     <key>CFBundleDisplayName</key><string>DecorAR</string>
     <key>CFBundleIdentifier</key><string>com.leonardo.decorar</string>
     <key>CFBundleName</key><string>DecorAR</string>

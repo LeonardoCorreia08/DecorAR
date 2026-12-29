@@ -583,6 +583,16 @@ body.xr-active #xrHud:not(.hidden){display:flex!important}
             button.textContent = 'Tentar novamente';
         };
 
+        window.DecorARNative.onMeasurementClosed = function () {
+            const button = document.getElementById('startArMeasurementBtn');
+            if (hasNativeARKitBridge()) {
+                button.disabled = false;
+            }
+            if (showMeasurements) {
+                initCamera();
+            }
+        };
+
         async function startARMeasurement() {
             const status = document.getElementById('measurementSupport');
             const button = document.getElementById('startArMeasurementBtn');
@@ -591,6 +601,13 @@ body.xr-active #xrHud:not(.hidden){display:flex!important}
             if (hasNativeARKitBridge()) {
                 button.disabled = true;
                 status.textContent = 'Abrindo a câmera ARKit do iPhone...';
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                    stream = null;
+                }
+                const nativeVideo = document.getElementById('video');
+                nativeVideo.pause();
+                nativeVideo.srcObject = null;
                 window.webkit.messageHandlers.decorarNativeAR.postMessage({ action: 'startMeasurement' });
                 return;
             }

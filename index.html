@@ -138,26 +138,72 @@
         ];
 
         // Initialize camera
+        function showCameraError(error) {
+            const screen = document.getElementById('loadingScreen');
+            const name = error?.name || 'UnknownError';
+            let title = 'Não foi possível iniciar a câmera';
+            let detail = 'O navegador não conseguiu abrir uma câmera neste dispositivo.';
+            let help = 'Verifique se existe uma câmera conectada e tente novamente.';
+            if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+                title = 'Acesso seguro necessário';
+                detail = 'O navegador não disponibilizou a função de câmera para esta página.';
+                help = 'Abra o DecorAR diretamente em uma aba HTTPS, e não dentro de uma página incorporada.';
+            } else if (['NotAllowedError','PermissionDeniedError','SecurityError'].includes(name)) {
+                title = 'Permissão da câmera bloqueada';
+                detail = 'O navegador recusou o acesso à câmera para este endereço.';
+                help = 'No Chrome, clique no ícone ao lado do endereço, abra Configurações do site, altere Câmera para Permitir e tente novamente.';
+            } else if (['NotFoundError','DevicesNotFoundError'].includes(name)) {
+                title = 'Nenhuma câmera encontrada';
+                detail = 'Não foi detectada uma câmera disponível neste dispositivo.';
+                help = 'Conecte ou habilite uma webcam e tente novamente.';
+            } else if (['NotReadableError','TrackStartError'].includes(name)) {
+                title = 'Câmera em uso';
+                detail = 'A câmera foi encontrada, mas não pode ser iniciada.';
+                help = 'Feche outros aplicativos ou abas que estejam usando a câmera e verifique as configurações de privacidade do sistema.';
+            } else if (name === 'OverconstrainedError' || name === 'ConstraintNotSatisfiedError') {
+                title = 'Configuração de câmera incompatível';
+                detail = 'O dispositivo não aceitou a configuração solicitada.';
+                help = 'Tente novamente. O DecorAR também tenta abrir a câmera sem restrições específicas.';
+            }
+            screen.style.display = 'flex';
+            screen.innerHTML = '<div class="text-center px-7 max-w-md"><div class="brand-mark mx-auto mb-5" style="width:58px;height:58px;border-radius:20px"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 8.5A2.5 2.5 0 0 1 5 6h2l1.5-2h7L17 6h2a2.5 2.5 0 0 1 2.5 2.5v8A2.5 2.5 0 0 1 19 19H5a2.5 2.5 0 0 1-2.5-2.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg></div><div class="eyebrow mb-3">DecorAR · câmera</div><h2 id="cameraErrorTitle" class="text-white text-2xl font-semibold mb-3 tracking-tight"></h2><p id="cameraErrorDetail" class="text-gray-300 text-sm leading-relaxed mb-3"></p><p id="cameraErrorHelp" class="text-gray-400 text-xs leading-relaxed mb-5"></p><button onclick="initCamera()" class="w-full py-3 px-5 rounded-xl font-semibold text-sm" style="background:linear-gradient(135deg,#ead5b2,#b58d60);color:#211d18">Tentar novamente</button><p class="text-gray-500 text-xs mt-4">Detalhe técnico: <span id="cameraErrorCode"></span></p></div>';
+            document.getElementById('cameraErrorTitle').textContent = title;
+            document.getElementById('cameraErrorDetail').textContent = detail;
+            document.getElementById('cameraErrorHelp').textContent = help;
+            document.getElementById('cameraErrorCode').textContent = name + (error?.message ? ' — ' + error.message : '');
+        }
+
         async function initCamera() {
+            const screen = document.getElementById('loadingScreen');
+            screen.style.display = 'flex';
+            screen.innerHTML = '<div class="text-center px-8"><div class="loader-ring"></div><div class="eyebrow mb-3">Design em realidade aumentada</div><h2 class="text-white text-2xl font-semibold mb-2 tracking-tight">Preparando seu espaço</h2><p class="text-gray-400 text-sm">Solicitando acesso à câmera...</p></div>';
+            if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+                showCameraError({name:'InsecureContextError'});
+                return;
+            }
+            const video = document.getElementById('video');
             try {
-                const constraints = {
-                    video: {
-                        facingMode: 'environment',
-                        width: { ideal: 1920 },
-                        height: { ideal: 1080 }
-                    }
-                };
-                
-                stream = await navigator.mediaDevices.getUserMedia(constraints);
-                const video = document.getElementById('video');
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
+                } catch (firstError) {
+                    if (['NotAllowedError','PermissionDeniedError','SecurityError'].includes(firstError?.name)) throw firstError;
+                    stream = await navigator.mediaDevices.getUserMedia({audio:false,video:true});
+                }
+                video.muted = true;
+                video.playsInline = true;
                 video.srcObject = stream;
-                
-                video.onloadedmetadata = () => {
-                    document.getElementById('loadingScreen').style.display = 'none';
-                };
+                await new Promise((resolve,reject) => {
+                    if (video.readyState >= 2) return resolve();
+                    video.onloadedmetadata = resolve;
+                    video.onerror = () => reject(new Error('O vídeo da câmera não pôde ser carregado.'));
+                });
+                await video.play();
+                screen.style.display = 'none';
             } catch (error) {
                 console.error('Erro ao acessar câmera:', error);
-                alert('Não foi possível acessar a câmera. Por favor, permita o acesso e recarregue a página.');
+                if (stream) { stream.getTracks().forEach(track => track.stop()); stream = null; }
+                video.srcObject = null;
+                showCameraError(error);
             }
         }
 

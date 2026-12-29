@@ -10,7 +10,7 @@
     <style>:root{color-scheme:dark;--ink:#f7f4ef;--glass:rgba(21,25,29,.78);--line:rgba(255,255,255,.12);--accent:#d6b98c}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#0a0d10;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow:hidden}button,input{font:inherit}button{-webkit-tap-highlight-color:transparent}
 #videoContainer{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#253039 0%,#10171c 65%,#090c0f 100%)}#video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:none}#videoContainer:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.28),transparent 28%,transparent 66%,rgba(0,0,0,.22))}
-#overlay,#colorOverlay{position:absolute;inset:0;width:100%;height:100%}#overlay{z-index:2;pointer-events:none}#colorOverlay{z-index:1;mix-blend-mode:multiply;pointer-events:none;transition:background-color .25s,opacity .25s}
+#overlay,#colorOverlay{position:absolute;inset:0;width:100%;height:100%}#overlay{z-index:2;pointer-events:none}#colorOverlay{z-index:1;mix-blend-mode:color;pointer-events:none;transition:background-color .25s,opacity .25s}
 .frame{position:absolute;cursor:grab;user-select:none;pointer-events:auto;touch-action:none;filter:drop-shadow(0 12px 24px rgba(0,0,0,.3))}.frame:active{cursor:grabbing}.control-panel{pointer-events:auto}.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);box-shadow:0 18px 55px rgba(0,0,0,.28)}
 .top-shell{top:max(14px,env(safe-area-inset-top));left:clamp(12px,3vw,34px);right:clamp(12px,3vw,34px);max-width:760px;margin-inline:auto}.top-card{border-radius:24px;padding:16px}.brand-mark{width:42px;height:42px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#ead5b2,#b58d60);color:#22201c;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
 .eyebrow{color:#d7c3a5;font-size:10px;letter-spacing:.19em;text-transform:uppercase;font-weight:800}.mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.mode-btn{min-height:66px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.055);border-radius:16px;color:#e9e5df;display:flex;align-items:center;justify-content:center;gap:8px;flex-direction:column;font-size:12px;font-weight:650;transition:background .2s,border-color .2s,transform .2s}.mode-btn svg{width:19px;height:19px;opacity:.9}.mode-btn:hover{background:rgba(255,255,255,.11);transform:translateY(-1px)}.mode-btn.active{background:rgba(214,185,140,.19);border-color:rgba(214,185,140,.62);color:#f4dfbf}
@@ -18,7 +18,34 @@
 .panel-card{border-radius:24px;padding:18px;max-height:min(42vh,360px);overflow-y:auto}.section-title{color:#fff;font-size:14px;font-weight:750;letter-spacing:-.01em}.section-subtitle{color:#aaa49c;font-size:11px;margin-top:3px}.color-swatch{border:2px solid rgba(255,255,255,.23);border-radius:14px;aspect-ratio:1;position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);transition:transform .18s,border-color .18s}.color-swatch:hover{transform:scale(1.06)}.color-swatch.selected{border-color:#e4c69b;box-shadow:0 0 0 3px rgba(228,198,155,.25)}.color-swatch.selected:after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:#24201a;font-weight:900;text-shadow:0 1px 4px rgba(255,255,255,.5)}.range{accent-color:#d6b98c;width:100%}
 .frame-option{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:11px 8px;display:flex;flex-direction:column;align-items:center;gap:7px;color:#f6f1e8;transition:.2s}.frame-option:hover{background:rgba(214,185,140,.14);border-color:rgba(214,185,140,.5);transform:translateY(-2px)}.frame-option .preview{width:42px;height:34px;background:#f0e8da;border:5px solid #5b4635;box-shadow:0 5px 12px rgba(0,0,0,.25);display:grid;place-items:center;font-size:17px}.frame-controls-card{width:190px;border-radius:20px;padding:13px}.tool-key{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:10px;color:white;min-height:36px}.tool-key:hover{background:rgba(255,255,255,.16)}.danger-btn{background:rgba(190,70,61,.2);border:1px solid rgba(227,112,99,.35);color:#ffd5cf;border-radius:12px}.danger-btn:hover{background:rgba(190,70,61,.35)}
 .measurement-line{position:absolute;background:#e4c69b;pointer-events:none;box-shadow:0 0 8px rgba(0,0,0,.55)}.measurement-text{position:absolute;background:rgba(18,22,25,.82);border:1px solid rgba(228,198,155,.55);color:white;padding:7px 12px;border-radius:999px;font-weight:750;font-size:12px;letter-spacing:.02em;pointer-events:none;backdrop-filter:blur(12px)}#measurementsContainer{z-index:3;pointer-events:none}#loadingScreen{background:radial-gradient(ellipse at 50% 40%,#27343c,#0b1014 72%)}.loader-ring{width:56px;height:56px;border-radius:50%;border:2px solid rgba(214,185,140,.2);border-top-color:#d6b98c;animation:spin 1s linear infinite;margin:0 auto 22px}@keyframes spin{to{transform:rotate(360deg)}}.status-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#d9d3ca;font-size:10px;font-weight:650}.status-dot{width:6px;height:6px;border-radius:50%;background:#c9a879;box-shadow:0 0 10px #c9a879}
-@media(min-width:760px){.top-shell{left:28px;right:auto;width:340px;margin:0}.bottom-panel{left:28px;right:auto;width:340px;margin:0}.top-card{padding:18px}.mode-grid{gap:8px}.mode-btn{min-height:72px}}@media(max-width:420px){.top-card{padding:13px;border-radius:20px}.mode-btn{min-height:59px;font-size:11px}.panel-card{padding:15px;border-radius:20px}.color-grid{gap:7px!important}.frame-controls-card{width:168px}.brand-mark{width:38px;height:38px;border-radius:13px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
+@media(min-width:760px){.top-shell{left:28px;right:auto;width:340px;margin:0}.bottom-panel{left:28px;right:auto;width:340px;margin:0}.top-card{padding:18px}.mode-grid{gap:8px}.mode-btn{min-height:72px}}@media(max-width:420px){.top-card{padding:13px;border-radius:20px}.mode-btn{min-height:59px;font-size:11px}.panel-card{padding:15px;border-radius:20px}.color-grid{gap:7px!important}.frame-controls-card{width:168px}.brand-mark{width:38px;height:38px;border-radius:13px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.measurement-input{position:absolute;inset:0;z-index:4;pointer-events:none;touch-action:none;cursor:crosshair}
+#measurementsContainer{position:absolute;inset:0;z-index:5;pointer-events:none}#measurementSvg{width:100%;height:100%;overflow:visible}
+.measurement-line-svg{stroke:#f2d3a0;stroke-width:3.5;stroke-linecap:round;filter:drop-shadow(0 1px 3px rgba(0,0,0,.85))}
+.measurement-point-svg{fill:#fff8ed;stroke:#aa7443;stroke-width:3;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
+.measurement-label-svg{fill:#fff;stroke:#182027;stroke-width:4px;paint-order:stroke;stroke-linejoin:round;font-size:15px;font-weight:800;text-anchor:middle}
+.measurement-panel-card{max-height:min(54vh,470px);overflow-y:auto}.measurement-calibration-row{display:flex;align-items:end;gap:10px;margin:12px 0}
+.measurement-field{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px;color:#cfc7bc;font-size:11px;font-weight:650}
+.measurement-field input{width:100%;height:42px;padding:0 12px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;outline:none}
+.measurement-field input:focus{border-color:#d6b98c;box-shadow:0 0 0 3px rgba(214,185,140,.15)}
+.measurement-primary{height:42px;padding:0 16px;border-radius:12px;background:linear-gradient(135deg,#ead5b2,#b58d60);color:#211d18;font-size:12px;font-weight:800;white-space:nowrap}
+.measurement-instructions{padding:10px 12px;border-radius:12px;background:rgba(214,185,140,.10);border:1px solid rgba(214,185,140,.18);color:#e8d7bd;font-size:11px;line-height:1.5}
+.measurement-axis-controls{display:flex;gap:8px;margin-top:12px}
+.measurement-axis-btn,.measurement-secondary{min-height:38px;padding:8px 12px;border-radius:11px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#eae4db;font-size:11px;font-weight:700}
+.measurement-axis-btn{flex:1}.measurement-axis-btn.active{background:rgba(214,185,140,.2);border-color:#c8a77c;color:#f4dfbf}
+.measurement-result{margin-top:12px;padding:12px;border-radius:13px;background:rgba(8,12,15,.46);border:1px solid rgba(255,255,255,.09);color:#f4f0e9;font-size:12px;line-height:1.6;font-weight:650}
+.measurement-note{color:#928c83;font-size:10px;line-height:1.45}.measurement-secondary:hover{background:rgba(255,255,255,.13)}
+.gallery-frame{width:100%;height:100%;padding:10px;background:linear-gradient(135deg,color-mix(in srgb,var(--frame-wood),white 42%),var(--frame-wood) 38%,color-mix(in srgb,var(--frame-wood),black 34%));border:1px solid rgba(255,255,255,.38);border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),0 12px 25px rgba(0,0,0,.32)}
+.gallery-frame.selected{outline:3px solid #e2c18f;outline-offset:3px}.gallery-bevel{height:100%;padding:5px;background:linear-gradient(145deg,rgba(255,255,255,.48),rgba(0,0,0,.22) 35%,rgba(255,255,255,.12) 65%,rgba(0,0,0,.34));box-shadow:inset 0 1px 2px rgba(255,255,255,.4)}
+.gallery-mat{height:100%;padding:7px;background:linear-gradient(135deg,#fffdf7,#e9e1d3);box-shadow:inset 0 0 0 1px rgba(90,70,48,.17),0 1px 4px rgba(0,0,0,.2)}
+.gallery-art{position:relative;width:100%;height:100%;overflow:hidden;background:#343b3d}.gallery-art img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.gallery-glass{position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.26),transparent 26%,transparent 70%,rgba(255,255,255,.11));mix-blend-mode:screen}
+.art-fallback:after{content:attr(data-label);position:absolute;inset:0;display:grid;place-items:center;padding:8px;background:linear-gradient(135deg,#53645a,#b9a58a);color:white;font-size:11px;font-weight:700;text-align:center}
+.frame-option .preview{width:100%;height:auto;aspect-ratio:4/3;padding:4px;background:linear-gradient(135deg,#d7c09c,#63482f 45%,#2e241c);border:1px solid rgba(255,255,255,.22);box-shadow:0 5px 12px rgba(0,0,0,.25);display:block;overflow:hidden}
+.frame-option .preview img{width:100%;height:100%;display:block;object-fit:cover}.frame-option .preview.art-fallback:after{font-size:9px}
+@media(max-width:420px){.measurement-calibration-row{gap:7px}.measurement-primary{padding:0 11px}.measurement-panel-card{max-height:56vh}}
+
+</style>
 </head>
 <body>
     <!-- Loading Screen -->
@@ -41,25 +68,8 @@
         <!-- Overlay Canvas -->
         <div id="overlay"></div>
 
-        <!-- Measurements Container -->
-        <div id="measurementsContainer" class="hidden">
-            <!-- Horizontal Line -->
-            <div class="measurement-line" style="left: 10%; right: 10%; top: 15%; height: 2px;"></div>
-            <div class="measurement-line" style="left: 10%; top: 14%; width: 2px; height: 20px;"></div>
-            <div class="measurement-line" style="right: 10%; top: 14%; width: 2px; height: 20px;"></div>
-            <div class="measurement-text" style="left: 50%; top: 10%; transform: translateX(-50%);">3,40 m</div>
-            
-            <!-- Vertical Line -->
-            <div class="measurement-line" style="right: 8%; top: 20%; bottom: 20%; width: 2px;"></div>
-            <div class="measurement-line" style="right: 7%; top: 20%; width: 20px; height: 2px;"></div>
-            <div class="measurement-line" style="right: 7%; bottom: 20%; width: 20px; height: 2px;"></div>
-            <div class="measurement-text" style="right: 10%; top: 50%; transform: translateY(-50%);">2,80 m</div>
-            
-            <!-- Area -->
-            <div class="measurement-text bg-blue-600" style="left: 50%; bottom: 15%; transform: translateX(-50%); padding: 12px 24px; font-size: 18px;">
-                Área: 9,52 m²
-            </div>
-        </div>
+        <div id="measurementsContainer" class="hidden"><svg id="measurementSvg" aria-hidden="true"></svg></div>
+        <div id="measurementInput" class="measurement-input" aria-label="Marque os pontos da medição"></div>
     </div>
 
     <!-- Interface principal -->
@@ -84,10 +94,29 @@
     </div>
     <div id="colorPanel" class="fixed z-40 control-panel bottom-panel hidden">
         <div class="glass panel-card">
-            <div class="flex items-start justify-between mb-4"><div><div class="eyebrow mb-1">Personalize</div><h3 class="section-title">Paleta de paredes</h3><p class="section-subtitle">Escolha o tom ideal para o ambiente.</p></div><span class="status-pill" id="opacityValue">60%</span></div>
+            <div class="flex items-start justify-between mb-4"><div><div class="eyebrow mb-1">Personalize</div><h3 class="section-title">Paleta de paredes</h3><p class="section-subtitle">Escolha o tom ideal para o ambiente.</p></div><span class="status-pill" id="opacityValue">68%</span></div>
             <div class="grid grid-cols-5 gap-2 color-grid mb-4" id="colorGrid"></div>
-            <div class="flex items-center justify-between mb-2"><label for="opacitySlider" class="text-xs text-gray-300">Intensidade da cor</label><span class="text-xs text-gray-400" id="colorName">Bege</span></div>
-            <input type="range" id="opacitySlider" min="0" max="100" value="60" class="range" oninput="updateColorOpacity(this.value)">
+            <div class="flex items-center justify-between mb-2"><label for="opacitySlider" class="text-xs text-gray-300">Intensidade da cor</label><span class="text-xs text-gray-400" id="colorName">Terracota</span></div>
+            <input type="range" id="opacitySlider" min="0" max="100" value="68" class="range" oninput="updateColorOpacity(this.value)">
+        </div>
+    </div>
+    <div id="measurementPanel" class="fixed z-40 control-panel bottom-panel hidden">
+        <div class="glass panel-card measurement-panel-card">
+            <div class="eyebrow mb-1">Medida por calibração</div>
+            <h3 class="section-title">Medir parede ou superfície</h3>
+            <p class="section-subtitle mb-3">Use uma medida conhecida na mesma superfície para calibrar a escala.</p>
+            <div id="calibrationControls" class="measurement-calibration-row">
+                <label class="measurement-field"><span>Referência conhecida (cm)</span><input id="measurementReferenceCm" type="number" min="1" max="2000" step="0.1" value="100" inputmode="decimal"></label>
+                <button onclick="beginMeasurementCalibration()" class="measurement-primary">Calibrar</button>
+            </div>
+            <p id="measurementInstructions" class="measurement-instructions">Informe uma medida conhecida (por exemplo, 100 cm) e toque nos dois extremos dela na imagem.</p>
+            <div id="measurementAxisControls" class="measurement-axis-controls hidden">
+                <button id="measureWidthBtn" onclick="selectMeasurementAxis('width')" class="measurement-axis-btn active">↔ Largura</button>
+                <button id="measureHeightBtn" onclick="selectMeasurementAxis('height')" class="measurement-axis-btn">↕ Altura</button>
+            </div>
+            <div id="measurementResult" class="measurement-result">Aguardando calibração.</div>
+            <div class="flex gap-2 mt-3"><button onclick="clearMeasurementResults()" class="measurement-secondary flex-1">Limpar medidas</button><button onclick="resetMeasurementCalibration()" class="measurement-secondary flex-1">Recalibrar</button></div>
+            <p class="measurement-note mt-3">Estimativa visual: mantenha os pontos no mesmo plano da referência. Perspectiva e inclinação da câmera podem alterar o resultado.</p>
         </div>
     </div>
     <div id="framesPanel" class="fixed z-40 control-panel bottom-panel hidden">
@@ -105,8 +134,8 @@
         // State
         let stream = null;
         let activeMode = null;
-        let currentColor = '#F5F5DC';
-        let colorOpacity = 0.6;
+        let currentColor = '#B97852';
+        let colorOpacity = 0.68;
         let showMeasurements = false;
         let frames = [];
         let selectedFrameId = null;
@@ -115,26 +144,31 @@
 
         // Colors
         const colors = [
-            { name: 'Bege', hex: '#F5F5DC' },
-            { name: 'Branco', hex: '#FFFFFF' },
-            { name: 'Cinza Claro', hex: '#E8E8E8' },
-            { name: 'Azul Claro', hex: '#B0E0E6' },
-            { name: 'Verde Menta', hex: '#C7EAE4' },
-            { name: 'Rosa Claro', hex: '#FFE4E1' },
-            { name: 'Amarelo Suave', hex: '#FFF8DC' },
-            { name: 'Lavanda', hex: '#E6E6FA' },
-            { name: 'Pêssego', hex: '#FFDAB9' },
-            { name: 'Cinza Médio', hex: '#D3D3D3' },
+            { name: 'Branco Neve', hex: '#F5F3EE' }, { name: 'Areia', hex: '#D8C3A5' },
+            { name: 'Greige', hex: '#A99A88' }, { name: 'Taupe', hex: '#8A7868' },
+            { name: 'Cinza Concreto', hex: '#777D80' }, { name: 'Grafite', hex: '#41484B' },
+            { name: 'Preto Carvão', hex: '#292E31' }, { name: 'Terracota', hex: '#B97852' },
+            { name: 'Argila', hex: '#9D543E' }, { name: 'Ferrugem', hex: '#A84D2F' },
+            { name: 'Mostarda', hex: '#C49A32' }, { name: 'Caramelo', hex: '#B67B45' },
+            { name: 'Verde Sálvia', hex: '#87977B' }, { name: 'Oliva', hex: '#687346' },
+            { name: 'Verde Floresta', hex: '#315C48' }, { name: 'Esmeralda', hex: '#16745E' },
+            { name: 'Azul Petróleo', hex: '#27616A' }, { name: 'Azul Profundo', hex: '#254D72' },
+            { name: 'Azul Marinho', hex: '#26354D' }, { name: 'Azul Cobalto', hex: '#315DA8' },
+            { name: 'Rosa Antigo', hex: '#B77B82' }, { name: 'Vinho', hex: '#713B4D' },
+            { name: 'Uva', hex: '#594268' }, { name: 'Lavanda', hex: '#8578A8' },
+            { name: 'Coral', hex: '#D56E59' }, { name: 'Amarelo Solar', hex: '#D4B53D' },
         ];
 
         // Frame templates
         const frameTemplates = [
-            { id: 1, name: 'Paisagem', emoji: '🏔️', size: 180 },
-            { id: 2, name: 'Abstrato', emoji: '🎨', size: 140 },
-            { id: 3, name: 'Floral', emoji: '🌸', size: 140 },
-            { id: 4, name: 'Geométrico', emoji: '◆', size: 100 },
-            { id: 5, name: 'Retrato', emoji: '👤', size: 140 },
-            { id: 6, name: 'Mar', emoji: '🌊', size: 180 },
+            { id: 1, name: 'Montanha', image: 'https://images.unsplash.com/photo-1781211901640-eebb5676995a?auto=format&fit=crop&w=900&q=82', size: 190, wood: '#765137' },
+            { id: 2, name: 'Fiorde', image: 'https://images.unsplash.com/photo-1746461887173-aa2f722223c9?auto=format&fit=crop&w=900&q=82', size: 200, wood: '#433C33' },
+            { id: 3, name: 'Lago', image: 'https://images.unsplash.com/photo-1754586466231-c7ccc5b9b515?auto=format&fit=crop&w=900&q=82', size: 185, wood: '#6B513B' },
+            { id: 4, name: 'Oceano', image: 'https://images.unsplash.com/photo-1673942393203-fe61f45b4479?auto=format&fit=crop&w=900&q=82', size: 200, wood: '#4D4036' },
+            { id: 5, name: 'Costa', image: 'https://images.unsplash.com/photo-1780914436063-b6927c267c20?auto=format&fit=crop&w=900&q=82', size: 190, wood: '#8A6846' },
+            { id: 6, name: 'Mar do Brasil', image: 'https://images.unsplash.com/photo-1770944661245-a193287d8bb5?auto=format&fit=crop&w=900&q=82', size: 200, wood: '#3C4B48' },
+            { id: 7, name: 'Botânico', image: 'https://images.unsplash.com/photo-1767552670030-a276419d6d34?auto=format&fit=crop&w=900&q=82', size: 160, wood: '#5C5944' },
+            { id: 8, name: 'Rosa', image: 'https://images.unsplash.com/photo-1767552140523-281306dda6d6?auto=format&fit=crop&w=900&q=82', size: 160, wood: '#76564E' },
         ];
 
         // Initialize camera
@@ -236,29 +270,38 @@
         function renderFrameGrid() {
             const grid = document.getElementById('frameGrid');
             grid.innerHTML = frameTemplates.map(frame => `
-                <button 
-                    onclick="addFrame(${frame.id})"
-                    class="frame-option"
-                >
-                    <div class="preview">${frame.emoji}</div>
+                <button onclick="addFrame(${frame.id})" class="frame-option">
+                    <div class="preview" data-label="${frame.name}">
+                        <img src="${frame.image}" alt="${frame.name}" loading="lazy" draggable="false"
+                             onerror="this.style.display='none';this.parentElement.classList.add('art-fallback')">
+                    </div>
                     <span class="text-white text-xs">${frame.name}</span>
                 </button>
             `).join('');
         }
 
         function toggleMode(mode) {
-            if (activeMode === mode) {
-                activeMode = null;
-            } else {
-                activeMode = mode;
+            activeMode = activeMode === mode ? null : mode;
+            if (activeMode) {
+                showMeasurements = false;
+                document.getElementById('measurementInput').style.pointerEvents = 'none';
+                document.getElementById('measurementsContainer').classList.add('hidden');
             }
             updateUI();
         }
 
         function toggleMeasurements() {
             showMeasurements = !showMeasurements;
+            if (showMeasurements) {
+                activeMode = null;
+                measurementStage = measurementPixelsPerMeter ? 'measure' : 'calibrate';
+                measurementAxis = measurementValues.width === null ? 'width' : 'height';
+            }
             document.getElementById('measurementsContainer').classList.toggle('hidden', !showMeasurements);
-            updateButtonState('measureBtn', showMeasurements);
+            document.getElementById('measurementInput').style.pointerEvents = showMeasurements ? 'auto' : 'none';
+            updateUI();
+            renderMeasurementPanel();
+            renderMeasurementMarks();
         }
 
         function setWallColor(hex, name) {
@@ -297,9 +340,7 @@
 
         function renderFrames() {
             const overlay = document.getElementById('overlay');
-            const existingFrames = overlay.querySelectorAll('.frame');
-            existingFrames.forEach(f => f.remove());
-
+            overlay.querySelectorAll('.frame').forEach(element => element.remove());
             frames.forEach(frame => {
                 const size = frame.size * frame.scale;
                 const frameEl = document.createElement('div');
@@ -310,16 +351,18 @@
                 frameEl.style.width = `${size}px`;
                 frameEl.style.height = `${size * 0.75}px`;
                 frameEl.style.transform = 'translate(-50%, -50%)';
-                
                 frameEl.innerHTML = `
-                    <div class="relative w-full h-full bg-white rounded-sm shadow-2xl border-[7px] ${selectedFrameId === frame.id ? 'border-amber-500' : 'border-stone-700'} flex items-center justify-center">
-                        <span style="font-size: ${size * 0.4}px">${frame.emoji}</span>
-                    </div>
-                `;
-                
-                frameEl.addEventListener('mousedown', (e) => startDrag(e, frame.id));
-                frameEl.addEventListener('touchstart', (e) => startDrag(e, frame.id));
-                
+                    <div class="gallery-frame ${selectedFrameId === frame.id ? 'selected' : ''}" style="--frame-wood:${frame.wood}">
+                        <div class="gallery-bevel"><div class="gallery-mat">
+                            <div class="gallery-art" data-label="${frame.name}">
+                                <img src="${frame.image}" alt="${frame.name}" draggable="false" loading="lazy"
+                                     onerror="this.style.display='none';this.parentElement.classList.add('art-fallback')">
+                                <div class="gallery-glass"></div>
+                            </div>
+                        </div></div>
+                    </div>`;
+                frameEl.addEventListener('mousedown', event => startDrag(event, frame.id));
+                frameEl.addEventListener('touchstart', event => startDrag(event, frame.id), { passive: false });
                 overlay.appendChild(frameEl);
             });
         }
@@ -403,21 +446,15 @@
         function updateUI() {
             document.getElementById('colorPanel').classList.toggle('hidden', activeMode !== 'color');
             document.getElementById('framesPanel').classList.toggle('hidden', activeMode !== 'frames');
-            document.getElementById('frameControls').classList.toggle('hidden', !selectedFrameId);
-            
+            document.getElementById('measurementPanel').classList.toggle('hidden', !showMeasurements);
+            document.getElementById('frameControls').classList.toggle('hidden', !selectedFrameId || activeMode !== 'frames');
             updateButtonState('colorBtn', activeMode === 'color');
             updateButtonState('framesBtn', activeMode === 'frames');
+            updateButtonState('measureBtn', showMeasurements);
         }
 
         function updateButtonState(btnId, active) {
-            const btn = document.getElementById(btnId);
-            if (active) {
-                btn.classList.remove('bg-gray-700');
-                btn.classList.add('bg-blue-600');
-            } else {
-                btn.classList.remove('bg-blue-600');
-                btn.classList.add('bg-gray-700');
-            }
+            document.getElementById(btnId).classList.toggle('active', Boolean(active));
         }
 
         // Initialize

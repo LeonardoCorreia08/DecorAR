@@ -130,11 +130,11 @@ body.xr-active #xrHud:not(.hidden){display:flex!important}
     <div id="measurementPanel" class="fixed z-40 control-panel bottom-panel hidden">
         <div class="glass panel-card measurement-panel-card">
             <div class="eyebrow mb-1">Medição espacial em RA</div>
-            <h3 class="section-title">Medir sem informar referência</h3>
-            <p class="section-subtitle mb-3">O celular localiza pontos da parede no espaço 3D e calcula as distâncias em metros.</p>
-            <div id="measurementSupport" class="measurement-instructions">Verificando suporte de realidade aumentada...</div>
+            <h3 class="section-title">Medir parede com AR</h3>
+            <p class="section-subtitle mb-3">Aponte a câmera para a parede e marque três cantos. O DecorAR calcula largura, altura e área.</p>
+            <div id="measurementSupport" class="measurement-instructions">Verificando os recursos de medição deste dispositivo...</div>
             <button id="startArMeasurementBtn" onclick="startARMeasurement()" class="measurement-primary w-full mt-3" disabled>Iniciar medição em RA</button>
-            <div id="measurementResult" class="measurement-result mt-3">Marque três cantos da parede para calcular largura, altura e área.</div>
+            <div id="measurementResult" class="measurement-result mt-3">Aguardando início da medição.</div>
             <button onclick="resetARMeasurementPoints()" class="measurement-secondary w-full mt-3">Limpar resultado</button>
             <p class="measurement-note mt-3">A medição usa rastreamento espacial do aparelho. A precisão depende do suporte de RA, da iluminação e da textura da superfície.</p>
         </div>
@@ -497,55 +497,181 @@ body.xr-active #xrHud:not(.hidden){display:flex!important}
 
         function formatMeters(value){return value.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' m';}
 
-        async function checkARMeasurementSupport(){
-            const status=document.getElementById('measurementSupport'),button=document.getElementById('startArMeasurementBtn');
-            button.disabled=true;
-            if(!window.isSecureContext){status.textContent='A medição espacial exige uma página HTTPS segura.';return;}
-            if(!navigator.xr||typeof navigator.xr.isSessionSupported!=='function'){
-                const isAppleMobile=/iPhone|iPad|iPod/i.test(navigator.userAgent);
-                status.textContent=isAppleMobile
-                    ?'Este navegador do iPhone não oferece WebXR para medição espacial. Para medir sem referência no iPhone, será necessária uma versão nativa usando ARKit/RoomPlan em aparelho com LiDAR.'
-                    :'Este navegador não oferece WebXR imersivo. Para medir diretamente no espaço 3D, use Chrome em um Android compatível com ARCore.';
-                return;
-            }
-            try{
-                const supported=await navigator.xr.isSessionSupported('immersive-ar');
-                if(!supported){status.textContent='A realidade aumentada imersiva não está disponível neste aparelho ou navegador. A medição sem referência requer ARCore/WebXR em Android compatível.';return;}
-                status.textContent='Compatível com RA espacial. Aponte para a parede e marque três cantos; nenhuma medida prévia será solicitada.';
-                button.disabled=false;
-            }catch(error){status.textContent='Não foi possível verificar o suporte de RA neste navegador ('+(error.name||'erro')+').';}
+        function isIOSBrowser() {
+            return /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         }
 
-        async function startARMeasurement(){
-            const status=document.getElementById('measurementSupport'),button=document.getElementById('startArMeasurementBtn');
-            if(!navigator.xr||!window.isSecureContext){await checkARMeasurementSupport();return;}
-            if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}
-            const video=document.getElementById('video');video.pause();video.srcObject=null;
-            const hud=document.getElementById('xrHud');hud.classList.remove('hidden');
-            button.disabled=true;status.textContent='Iniciando sessão de realidade aumentada...';
-            try{
-                arSession=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test','dom-overlay'],domOverlay:{root:hud}});
-                arEnding=false;arPoints=[];latestARHit=null;
-                measurementValues={width:null,height:null,area:null,angle:null};
-                arCanvas=document.createElement('canvas');arCanvas.id='decorarXrCanvas';document.body.appendChild(arCanvas);
-                arGl=arCanvas.getContext('webgl',{alpha:true,antialias:true});
-                if(!arGl)throw new Error('WebGL não está disponível neste navegador.');
+        function hasNativeARKitBridge() {
+            return Boolean(window.webkit && window.webkit.messageHandlers &&
+                window.webkit.messageHandlers.decorarNativeAR);
+        }
+
+        async function checkARMeasurementSupport() {
+            const status = document.getElementById('measurementSupport');
+            const button = document.getElementById('startArMeasurementBtn');
+            button.disabled = true;
+
+            if (!window.isSecureContext) {
+                status.textContent = 'A medição precisa ser aberta por HTTPS.';
+                return;
+            }
+
+            // O app iOS nativo injeta esta ponte e usa ARKit no iPhone XR.
+            if (hasNativeARKitBridge()) {
+                status.textContent = 'ARKit disponível neste iPhone. A medição espacial está pronta; não é necessário informar nenhuma medida.';
+                button.disabled = false;
+                return;
+            }
+
+            // O iPhone XR tem ARKit e detecção de planos verticais, mas o Safari não
+            // disponibiliza a sessão ARKit para páginas web. Não confundir isso com falta
+            // de capacidade do hardware e não oferecer um botão que não pode funcionar.
+            if (isIOSBrowser()) {
+                status.textContent = 'Seu iPhone é compatível com ARKit. Porém, o Safari não libera o rastreamento 3D do ARKit para sites. Para medir a parede pela câmera, abra o DecorAR no app iOS nativo. O iPhone XR não precisa de LiDAR para este modo de medição por ARKit.';
+                button.disabled = true;
+                return;
+            }
+
+            if (!navigator.xr || typeof navigator.xr.isSessionSupported !== 'function') {
+                status.textContent = 'Este navegador não oferece realidade aumentada espacial. Use o Chrome em um Android compatível com ARCore ou o app iOS DecorAR.';
+                return;
+            }
+
+            try {
+                const supported = await navigator.xr.isSessionSupported('immersive-ar');
+                if (!supported) {
+                    status.textContent = 'Este Android/navegador não disponibiliza AR imersiva. Verifique a compatibilidade com ARCore e use Chrome atualizado.';
+                    return;
+                }
+                status.textContent = 'ARCore/WebXR disponível. Aponte para a parede e marque três cantos para obter as medidas em metros.';
+                button.disabled = false;
+            } catch (error) {
+                status.textContent = 'Não foi possível verificar a compatibilidade de AR (' + (error.name || 'erro') + ').';
+            }
+        }
+
+        // Recebe o resultado de medição do módulo nativo ARKit.
+        window.DecorARNative = window.DecorARNative || {};
+        window.DecorARNative.onMeasurementResult = function (result) {
+            if (!result || !Number.isFinite(result.width) || !Number.isFinite(result.height) || !Number.isFinite(result.area)) {
+                window.DecorARNative.onMeasurementError('O app iOS retornou dados de medição incompletos.');
+                return;
+            }
+            measurementValues = {
+                width: result.width,
+                height: result.height,
+                area: result.area,
+                angle: Number.isFinite(result.angle) ? result.angle : null
+            };
+            document.getElementById('measurementResult').textContent =
+                'Largura: ' + formatMeters(result.width) +
+                ' · Altura: ' + formatMeters(result.height) +
+                ' · Área: ' + result.area.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m²';
+            document.getElementById('measurementSupport').textContent =
+                'Medição ARKit concluída. Você pode medir novamente.';
+            const button = document.getElementById('startArMeasurementBtn');
+            button.disabled = false;
+            button.textContent = 'Medir novamente';
+        };
+
+        window.DecorARNative.onMeasurementError = function (message) {
+            document.getElementById('measurementSupport').textContent =
+                message || 'Não foi possível concluir a medição ARKit.';
+            const button = document.getElementById('startArMeasurementBtn');
+            button.disabled = !hasNativeARKitBridge();
+            button.textContent = 'Tentar novamente';
+        };
+
+        window.DecorARNative.onMeasurementClosed = function () {
+            const button = document.getElementById('startArMeasurementBtn');
+            if (hasNativeARKitBridge()) {
+                button.disabled = false;
+            }
+            if (showMeasurements) {
+                initCamera();
+            }
+        };
+
+        async function startARMeasurement() {
+            const status = document.getElementById('measurementSupport');
+            const button = document.getElementById('startArMeasurementBtn');
+
+            // iPhone: delega ao app nativo, que usa ARKit. Safari sozinho não tem essa ponte.
+            if (hasNativeARKitBridge()) {
+                button.disabled = true;
+                status.textContent = 'Abrindo a câmera ARKit do iPhone...';
+                if (stream) {
+                    stream.getTracks().forEach(track => track.stop());
+                    stream = null;
+                }
+                const nativeVideo = document.getElementById('video');
+                nativeVideo.pause();
+                nativeVideo.srcObject = null;
+                window.webkit.messageHandlers.decorarNativeAR.postMessage({ action: 'startMeasurement' });
+                return;
+            }
+
+            if (isIOSBrowser()) {
+                status.textContent = 'Para medir neste iPhone, abra o DecorAR pelo app iOS nativo. O Safari não fornece acesso ao ARKit para páginas web.';
+                button.disabled = true;
+                return;
+            }
+
+            if (!navigator.xr || !window.isSecureContext) {
+                await checkARMeasurementSupport();
+                return;
+            }
+
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            const video = document.getElementById('video');
+            video.pause();
+            video.srcObject = null;
+            const hud = document.getElementById('xrHud');
+            hud.classList.remove('hidden');
+            button.disabled = true;
+            status.textContent = 'Iniciando sessão de realidade aumentada...';
+
+            try {
+                arSession = await navigator.xr.requestSession('immersive-ar', {
+                    requiredFeatures: ['hit-test', 'dom-overlay'],
+                    domOverlay: { root: hud }
+                });
+                arEnding = false;
+                arPoints = [];
+                latestARHit = null;
+                measurementValues = { width: null, height: null, area: null, angle: null };
+                arCanvas = document.createElement('canvas');
+                arCanvas.id = 'decorarXrCanvas';
+                document.body.appendChild(arCanvas);
+                arGl = arCanvas.getContext('webgl', { alpha: true, antialias: true });
+                if (!arGl) throw new Error('WebGL não está disponível neste navegador.');
                 await arGl.makeXRCompatible();
-                const layer=new XRWebGLLayer(arSession,arGl,{alpha:true,antialias:true});
-                arSession.updateRenderState({baseLayer:layer});
-                arReferenceSpace=await arSession.requestReferenceSpace('local');
-                arViewerSpace=await arSession.requestReferenceSpace('viewer');
-                arHitTestSource=await arSession.requestHitTestSource({space:arViewerSpace});
-                arSession.addEventListener('end',handleAREnd,{once:true});
+                const layer = new XRWebGLLayer(arSession, arGl, { alpha: true, antialias: true });
+                arSession.updateRenderState({ baseLayer: layer });
+                arReferenceSpace = await arSession.requestReferenceSpace('local');
+                arViewerSpace = await arSession.requestReferenceSpace('viewer');
+                arHitTestSource = await arSession.requestHitTestSource({ space: arViewerSpace });
+                arSession.addEventListener('end', handleAREnd, { once: true });
                 document.body.classList.add('xr-active');
-                resetARMeasurementPoints();arSession.requestAnimationFrame(onARFrame);
-                status.textContent='Sessão de RA iniciada.';
-            }catch(error){
-                console.error('Falha ao iniciar medição espacial:',error);
-                if(arSession){arSession.removeEventListener('end',handleAREnd);try{await arSession.end();}catch(_){}}
+                resetARMeasurementPoints();
+                arSession.requestAnimationFrame(onARFrame);
+                status.textContent = 'Sessão de RA iniciada.';
+            } catch (error) {
+                console.error('Falha ao iniciar medição espacial:', error);
+                if (arSession) {
+                    arSession.removeEventListener('end', handleAREnd);
+                    try { await arSession.end(); } catch (_) {}
+                }
                 cleanupARSession();
-                status.textContent='Não foi possível iniciar a medição espacial: '+(error.message||error.name||'erro desconhecido')+'. Verifique se o Chrome e o Google Play Services para RA estão atualizados.';
-                button.disabled=false;initCamera();
+                status.textContent = 'Não foi possível iniciar a medição espacial: ' +
+                    (error.message || error.name || 'erro desconhecido') +
+                    '. Verifique se o Chrome e o Google Play Services para RA estão atualizados.';
+                button.disabled = false;
+                initCamera();
             }
         }
 

@@ -45,6 +45,33 @@
 .frame-option .preview img{width:100%;height:100%;display:block;object-fit:cover}.frame-option .preview.art-fallback:after{font-size:9px}
 @media(max-width:420px){.measurement-calibration-row{gap:7px}.measurement-primary{padding:0 11px}.measurement-panel-card{max-height:56vh}}
 
+
+.measurement-panel-card{max-height:min(54vh,470px);overflow-y:auto}
+.measurement-instructions{padding:11px 12px;border-radius:12px;background:rgba(214,185,140,.10);border:1px solid rgba(214,185,140,.18);color:#e8d7bd;font-size:11px;line-height:1.55}
+.measurement-primary{height:44px;padding:0 16px;border-radius:12px;background:linear-gradient(135deg,#ead5b2,#b58d60);color:#211d18;font-size:12px;font-weight:800;white-space:nowrap}
+.measurement-primary:disabled{opacity:.45;cursor:not-allowed}
+.measurement-result{padding:12px;border-radius:13px;background:rgba(8,12,15,.46);border:1px solid rgba(255,255,255,.09);color:#f4f0e9;font-size:12px;line-height:1.65;font-weight:650}
+.measurement-note{color:#928c83;font-size:10px;line-height:1.5}
+.measurement-secondary{min-height:39px;padding:8px 12px;border-radius:11px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#eae4db;font-size:11px;font-weight:700}
+#xrHud{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;justify-content:space-between;padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));pointer-events:none;color:#fff;font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+#xrHud.hidden{display:none!important}
+.xr-hud-top,.xr-hud-bottom{width:min(100%,620px);margin-inline:auto;border:1px solid rgba(255,255,255,.16);background:rgba(13,18,21,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:20px;padding:15px 17px;box-shadow:0 12px 35px rgba(0,0,0,.25)}
+.xr-hud-top{margin-top:8px}.xr-hud-top #xrStepLabel{font-size:14px;font-weight:700;line-height:1.45;margin-top:7px}
+.xr-reticle{position:absolute;left:50%;top:50%;width:38px;height:38px;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.95);border-radius:50%;box-shadow:0 0 0 5px rgba(0,0,0,.20),0 0 18px rgba(255,255,255,.45)}
+.xr-reticle:before,.xr-reticle:after{content:'';position:absolute;background:white;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:2px}
+.xr-reticle:before{width:2px;height:54px}.xr-reticle:after{height:2px;width:54px}.xr-reticle span{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#e8c89c;transform:translate(-50%,-50%)}
+.xr-hud-bottom{margin-bottom:8px}.xr-surface-status{font-size:11px;color:#d9d5ce;line-height:1.45}.xr-surface-status.ready{color:#d5efbd}
+.xr-progress{font-size:12px;color:#e7c89d;font-weight:800;margin-top:8px}.xr-live-result{font-size:11px;color:#eee9e0;line-height:1.55;margin-top:6px;white-space:pre-line}
+.xr-hud-actions{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:12px;pointer-events:auto}
+.xr-mark-button,.xr-secondary-button{min-height:45px;border-radius:13px;padding:10px 15px;font-size:12px;font-weight:800}
+.xr-mark-button{background:linear-gradient(135deg,#ead5b2,#b58d60);color:#211d18}.xr-mark-button:disabled{opacity:.4}
+.xr-secondary-button{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.16);color:white}
+#decorarXrCanvas{position:fixed;left:-2px;top:-2px;width:1px;height:1px;opacity:0;pointer-events:none}
+body.xr-active{background:transparent!important}
+body.xr-active #videoContainer,body.xr-active .top-shell,body.xr-active #colorPanel,body.xr-active #framesPanel,body.xr-active #frameControls,body.xr-active #measurementPanel{display:none!important}
+body.xr-active #xrHud:not(.hidden){display:flex!important}
+@media(max-width:420px){.xr-hud-top,.xr-hud-bottom{padding:13px;border-radius:17px}.xr-hud-actions{grid-template-columns:1fr 1fr}.xr-mark-button{grid-column:1/-1}.xr-mark-button,.xr-secondary-button{min-height:42px}}
+
 </style>
 </head>
 <body>
@@ -102,21 +129,28 @@
     </div>
     <div id="measurementPanel" class="fixed z-40 control-panel bottom-panel hidden">
         <div class="glass panel-card measurement-panel-card">
-            <div class="eyebrow mb-1">Medida por calibração</div>
-            <h3 class="section-title">Medir parede ou superfície</h3>
-            <p class="section-subtitle mb-3">Use uma medida conhecida na mesma superfície para calibrar a escala.</p>
-            <div id="calibrationControls" class="measurement-calibration-row">
-                <label class="measurement-field"><span>Referência conhecida (cm)</span><input id="measurementReferenceCm" type="number" min="1" max="2000" step="0.1" value="100" inputmode="decimal"></label>
-                <button onclick="beginMeasurementCalibration()" class="measurement-primary">Calibrar</button>
+            <div class="eyebrow mb-1">Medição espacial em RA</div>
+            <h3 class="section-title">Medir sem informar referência</h3>
+            <p class="section-subtitle mb-3">O celular localiza pontos da parede no espaço 3D e calcula as distâncias em metros.</p>
+            <div id="measurementSupport" class="measurement-instructions">Verificando suporte de realidade aumentada...</div>
+            <button id="startArMeasurementBtn" onclick="startARMeasurement()" class="measurement-primary w-full mt-3" disabled>Iniciar medição em RA</button>
+            <div id="measurementResult" class="measurement-result mt-3">Marque três cantos da parede para calcular largura, altura e área.</div>
+            <button onclick="resetARMeasurementPoints()" class="measurement-secondary w-full mt-3">Limpar resultado</button>
+            <p class="measurement-note mt-3">A medição usa rastreamento espacial do aparelho. A precisão depende do suporte de RA, da iluminação e da textura da superfície.</p>
+        </div>
+    </div>
+    <div id="xrHud" class="hidden" aria-live="polite">
+        <div class="xr-hud-top"><div class="eyebrow">DecorAR · medição espacial</div><div id="xrStepLabel">Aponte para o canto superior esquerdo da parede.</div></div>
+        <div class="xr-reticle" aria-hidden="true"><span></span></div>
+        <div class="xr-hud-bottom">
+            <div id="xrSurfaceStatus" class="xr-surface-status">Procurando uma superfície...</div>
+            <div id="xrPointProgress" class="xr-progress">Ponto 1 de 3</div>
+            <div id="xrLiveResult" class="xr-live-result">P1: canto superior esquerdo</div>
+            <div class="xr-hud-actions">
+                <button id="xrMarkPointBtn" onclick="markARPoint()" class="xr-mark-button" disabled>Marcar ponto</button>
+                <button onclick="resetARMeasurementPoints()" class="xr-secondary-button">Recomeçar</button>
+                <button onclick="stopARMeasurement()" class="xr-secondary-button">Sair</button>
             </div>
-            <p id="measurementInstructions" class="measurement-instructions">Informe uma medida conhecida (por exemplo, 100 cm) e toque nos dois extremos dela na imagem.</p>
-            <div id="measurementAxisControls" class="measurement-axis-controls hidden">
-                <button id="measureWidthBtn" onclick="selectMeasurementAxis('width')" class="measurement-axis-btn active">↔ Largura</button>
-                <button id="measureHeightBtn" onclick="selectMeasurementAxis('height')" class="measurement-axis-btn">↕ Altura</button>
-            </div>
-            <div id="measurementResult" class="measurement-result">Aguardando calibração.</div>
-            <div class="flex gap-2 mt-3"><button onclick="clearMeasurementResults()" class="measurement-secondary flex-1">Limpar medidas</button><button onclick="resetMeasurementCalibration()" class="measurement-secondary flex-1">Recalibrar</button></div>
-            <p class="measurement-note mt-3">Estimativa visual: mantenha os pontos no mesmo plano da referência. Perspectiva e inclinação da câmera podem alterar o resultado.</p>
         </div>
     </div>
     <div id="framesPanel" class="fixed z-40 control-panel bottom-panel hidden">
@@ -253,10 +287,8 @@
             initCamera();
             renderColorGrid();
             renderFrameGrid();
-            document.getElementById('measurementInput').addEventListener('pointerdown', handleMeasurementTap);
-            window.addEventListener('resize', renderMeasurementMarks);
             document.getElementById('measurementInput').style.pointerEvents = 'none';
-            renderMeasurementPanel();
+            checkARMeasurementSupport();
         }
 
         function renderColorGrid() {
@@ -294,18 +326,15 @@
             updateUI();
         }
 
-        function toggleMeasurements() {
+        async function toggleMeasurements() {
             showMeasurements = !showMeasurements;
             if (showMeasurements) {
                 activeMode = null;
-                measurementStage = measurementPixelsPerMeter ? 'measure' : 'calibrate';
-                measurementAxis = measurementValues.width === null ? 'width' : 'height';
+                document.getElementById('measurementsContainer').classList.add('hidden');
+                document.getElementById('measurementInput').style.pointerEvents = 'none';
             }
-            document.getElementById('measurementsContainer').classList.toggle('hidden', !showMeasurements);
-            document.getElementById('measurementInput').style.pointerEvents = showMeasurements ? 'auto' : 'none';
             updateUI();
-            renderMeasurementPanel();
-            renderMeasurementMarks();
+            if (showMeasurements) await checkARMeasurementSupport();
         }
 
         function setWallColor(hex, name) {
@@ -461,186 +490,136 @@
             document.getElementById(btnId).classList.toggle('active', Boolean(active));
         }
 
-        // Medição calibrada no plano da superfície.
-        let measurementPixelsPerMeter = 0;
-        let measurementReferenceMeters = 1;
-        let measurementStage = 'calibrate';
-        let measurementAxis = 'width';
-        let measurementTapPoints = [];
-        let measurementSegments = [];
-        let measurementValues = { width: null, height: null };
+        // Medição métrica 3D via WebXR/ARCore; posições no espaço XR são expressas em metros.
+        let arSession=null, arGl=null, arCanvas=null, arReferenceSpace=null, arViewerSpace=null, arHitTestSource=null;
+        let latestARHit=null, arPoints=[], arEnding=false;
+        let measurementValues={width:null,height:null,area:null,angle:null};
 
-        function formatMeters(value) {
-            return value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m';
-        }
+        function formatMeters(value){return value.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' m';}
 
-        function beginMeasurementCalibration() {
-            const centimeters = Number(document.getElementById('measurementReferenceCm').value);
-            const instructions = document.getElementById('measurementInstructions');
-            if (!Number.isFinite(centimeters) || centimeters <= 0 || centimeters > 2000) {
-                instructions.textContent = 'Informe uma medida válida entre 1 e 2000 centímetros.';
+        async function checkARMeasurementSupport(){
+            const status=document.getElementById('measurementSupport'),button=document.getElementById('startArMeasurementBtn');
+            button.disabled=true;
+            if(!window.isSecureContext){status.textContent='A medição espacial exige uma página HTTPS segura.';return;}
+            if(!navigator.xr||typeof navigator.xr.isSessionSupported!=='function'){
+                const isAppleMobile=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+                status.textContent=isAppleMobile
+                    ?'Este navegador do iPhone não oferece WebXR para medição espacial. Para medir sem referência no iPhone, será necessária uma versão nativa usando ARKit/RoomPlan em aparelho com LiDAR.'
+                    :'Este navegador não oferece WebXR imersivo. Para medir diretamente no espaço 3D, use Chrome em um Android compatível com ARCore.';
                 return;
             }
-            measurementReferenceMeters = centimeters / 100;
-            measurementStage = 'calibrate';
-            measurementTapPoints = [];
-            measurementSegments = [];
-            measurementValues = { width: null, height: null };
-            instructions.textContent = 'Calibração: toque na imagem no primeiro extremo da medida conhecida.';
-            renderMeasurementMarks();
-            renderMeasurementPanel();
+            try{
+                const supported=await navigator.xr.isSessionSupported('immersive-ar');
+                if(!supported){status.textContent='A realidade aumentada imersiva não está disponível neste aparelho ou navegador. A medição sem referência requer ARCore/WebXR em Android compatível.';return;}
+                status.textContent='Compatível com RA espacial. Aponte para a parede e marque três cantos; nenhuma medida prévia será solicitada.';
+                button.disabled=false;
+            }catch(error){status.textContent='Não foi possível verificar o suporte de RA neste navegador ('+(error.name||'erro')+').';}
         }
 
-        function selectMeasurementAxis(axis) {
-            if (!measurementPixelsPerMeter) {
-                document.getElementById('measurementInstructions').textContent = 'Faça a calibração antes de medir largura ou altura.';
-                return;
-            }
-            measurementAxis = axis;
-            measurementStage = 'measure';
-            measurementTapPoints = [];
-            renderMeasurementPanel();
-            renderMeasurementMarks();
-        }
-
-        function handleMeasurementTap(event) {
-            if (!showMeasurements || !['calibrate', 'measure'].includes(measurementStage)) return;
-            event.preventDefault();
-            const rect = document.getElementById('videoContainer').getBoundingClientRect();
-            measurementTapPoints.push({ x: event.clientX - rect.left, y: event.clientY - rect.top });
-            renderMeasurementMarks();
-
-            if (measurementTapPoints.length === 1) {
-                document.getElementById('measurementInstructions').textContent =
-                    measurementStage === 'calibrate'
-                        ? 'Agora toque no segundo extremo da mesma medida conhecida.'
-                        : 'Agora toque no ponto final para concluir a medição.';
-                return;
-            }
-
-            const [first, second] = measurementTapPoints;
-            const pixelDistance = Math.hypot(second.x - first.x, second.y - first.y);
-            if (pixelDistance < 12) {
-                measurementTapPoints = [];
-                document.getElementById('measurementInstructions').textContent = 'Os pontos ficaram muito próximos. Marque novamente dois extremos mais afastados.';
-                renderMeasurementMarks();
-                return;
-            }
-
-            if (measurementStage === 'calibrate') {
-                measurementPixelsPerMeter = pixelDistance / measurementReferenceMeters;
-                measurementSegments = [{
-                    first, second,
-                    label: 'Referência: ' + formatMeters(measurementReferenceMeters),
-                    kind: 'calibration'
-                }];
-                measurementValues = { width: null, height: null };
-                measurementStage = 'measure';
-                measurementAxis = 'width';
-                document.getElementById('measurementInstructions').textContent =
-                    'Escala calibrada. Agora marque os dois extremos da largura na mesma parede.';
-            } else {
-                const measured = pixelDistance / measurementPixelsPerMeter;
-                const axisName = measurementAxis === 'width' ? 'Largura: ' : 'Altura: ';
-                measurementValues[measurementAxis] = measured;
-                measurementSegments.push({ first, second, label: axisName + formatMeters(measured), kind: measurementAxis });
-                if (measurementAxis === 'width') {
-                    measurementAxis = 'height';
-                    document.getElementById('measurementInstructions').textContent =
-                        'Largura registrada. Agora marque os dois extremos da altura na mesma superfície.';
-                } else {
-                    document.getElementById('measurementInstructions').textContent =
-                        'Medidas registradas. A área aproximada foi calculada abaixo.';
-                }
-            }
-
-            measurementTapPoints = [];
-            renderMeasurementPanel();
-            renderMeasurementMarks();
-        }
-
-        function renderMeasurementPanel() {
-            const calibrationControls = document.getElementById('calibrationControls');
-            const axisControls = document.getElementById('measurementAxisControls');
-            const instructions = document.getElementById('measurementInstructions');
-            const result = document.getElementById('measurementResult');
-            const widthButton = document.getElementById('measureWidthBtn');
-            const heightButton = document.getElementById('measureHeightBtn');
-
-            calibrationControls.classList.toggle('hidden', Boolean(measurementPixelsPerMeter));
-            axisControls.classList.toggle('hidden', !measurementPixelsPerMeter);
-            widthButton.classList.toggle('active', measurementAxis === 'width');
-            heightButton.classList.toggle('active', measurementAxis === 'height');
-
-            if (!measurementPixelsPerMeter && measurementStage === 'calibrate' &&
-                !instructions.textContent.includes('Calibração:') &&
-                !instructions.textContent.includes('Informe uma medida válida')) {
-                instructions.textContent = 'Informe uma medida conhecida e toque nos dois extremos dela na imagem.';
-            } else if (measurementStage === 'measure' && measurementTapPoints.length === 0 &&
-                       measurementPixelsPerMeter && !measurementValues[measurementAxis]) {
-                instructions.textContent = 'Toque nos dois extremos da ' + (measurementAxis === 'width' ? 'largura' : 'altura') + ' na mesma superfície.';
-            }
-
-            const widthText = measurementValues.width === null ? '—' : formatMeters(measurementValues.width);
-            const heightText = measurementValues.height === null ? '—' : formatMeters(measurementValues.height);
-            const area = measurementValues.width !== null && measurementValues.height !== null
-                ? measurementValues.width * measurementValues.height : null;
-
-            if (!measurementPixelsPerMeter) {
-                result.textContent = 'Aguardando calibração da escala.';
-            } else if (area !== null) {
-                result.innerHTML = '<strong>Área aproximada: ' +
-                    area.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
-                    ' m²</strong><br>Largura: ' + widthText + ' · Altura: ' + heightText;
-            } else {
-                result.textContent = 'Largura: ' + widthText + ' · Altura: ' + heightText;
+        async function startARMeasurement(){
+            const status=document.getElementById('measurementSupport'),button=document.getElementById('startArMeasurementBtn');
+            if(!navigator.xr||!window.isSecureContext){await checkARMeasurementSupport();return;}
+            if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}
+            const video=document.getElementById('video');video.pause();video.srcObject=null;
+            const hud=document.getElementById('xrHud');hud.classList.remove('hidden');
+            button.disabled=true;status.textContent='Iniciando sessão de realidade aumentada...';
+            try{
+                arSession=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test','dom-overlay'],domOverlay:{root:hud}});
+                arEnding=false;arPoints=[];latestARHit=null;
+                measurementValues={width:null,height:null,area:null,angle:null};
+                arCanvas=document.createElement('canvas');arCanvas.id='decorarXrCanvas';document.body.appendChild(arCanvas);
+                arGl=arCanvas.getContext('webgl',{alpha:true,antialias:true});
+                if(!arGl)throw new Error('WebGL não está disponível neste navegador.');
+                await arGl.makeXRCompatible();
+                const layer=new XRWebGLLayer(arSession,arGl,{alpha:true,antialias:true});
+                arSession.updateRenderState({baseLayer:layer});
+                arReferenceSpace=await arSession.requestReferenceSpace('local');
+                arViewerSpace=await arSession.requestReferenceSpace('viewer');
+                arHitTestSource=await arSession.requestHitTestSource({space:arViewerSpace});
+                arSession.addEventListener('end',handleAREnd,{once:true});
+                document.body.classList.add('xr-active');
+                resetARMeasurementPoints();arSession.requestAnimationFrame(onARFrame);
+                status.textContent='Sessão de RA iniciada.';
+            }catch(error){
+                console.error('Falha ao iniciar medição espacial:',error);
+                if(arSession){arSession.removeEventListener('end',handleAREnd);try{await arSession.end();}catch(_){}}
+                cleanupARSession();
+                status.textContent='Não foi possível iniciar a medição espacial: '+(error.message||error.name||'erro desconhecido')+'. Verifique se o Chrome e o Google Play Services para RA estão atualizados.';
+                button.disabled=false;initCamera();
             }
         }
 
-        function renderMeasurementMarks() {
-            const svg = document.getElementById('measurementSvg');
-            if (!svg) return;
-            const rect = document.getElementById('videoContainer').getBoundingClientRect();
-            svg.setAttribute('viewBox', '0 0 ' + rect.width + ' ' + rect.height);
-            const segmentMarkup = measurementSegments.map(segment => {
-                const middleX = (segment.first.x + segment.second.x) / 2;
-                const middleY = (segment.first.y + segment.second.y) / 2 - 12;
-                return '<g><line class="measurement-line-svg" x1="' + segment.first.x + '" y1="' + segment.first.y +
-                    '" x2="' + segment.second.x + '" y2="' + segment.second.y + '"/>' +
-                    '<circle class="measurement-point-svg" cx="' + segment.first.x + '" cy="' + segment.first.y + '" r="6"/>' +
-                    '<circle class="measurement-point-svg" cx="' + segment.second.x + '" cy="' + segment.second.y + '" r="6"/>' +
-                    '<text class="measurement-label-svg" x="' + middleX + '" y="' + middleY + '">' + segment.label + '</text></g>';
-            }).join('');
-            let pendingMarkup = '';
-            if (measurementTapPoints.length) {
-                const point = measurementTapPoints[0];
-                pendingMarkup = '<circle class="measurement-point-svg" cx="' + point.x + '" cy="' + point.y + '" r="8"/>';
+        function onARFrame(time,frame){
+            if(!arSession||arEnding||frame.session!==arSession)return;
+            const hits=frame.getHitTestResults(arHitTestSource);latestARHit=null;
+            if(hits.length){const pose=hits[0].getPose(arReferenceSpace);if(pose){const p=pose.transform.position;latestARHit={x:p.x,y:p.y,z:p.z};}}
+            const status=document.getElementById('xrSurfaceStatus'),mark=document.getElementById('xrMarkPointBtn');
+            mark.disabled=!latestARHit||arPoints.length>=3;
+            status.textContent=latestARHit?'Superfície detectada. Mantenha a mira no canto que deseja marcar.':'Nenhum ponto reconhecido. Mova o celular lentamente para acompanhar a parede.';
+            status.classList.toggle('ready',Boolean(latestARHit));
+            const layer=arSession.renderState.baseLayer;
+            arGl.bindFramebuffer(arGl.FRAMEBUFFER,layer.framebuffer);arGl.clearColor(0,0,0,0);arGl.clear(arGl.COLOR_BUFFER_BIT|arGl.DEPTH_BUFFER_BIT);
+            arSession.requestAnimationFrame(onARFrame);
+        }
+
+        function distance3D(a,b){return Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z);}
+
+        function markARPoint(){
+            if(!arSession||!latestARHit)return;
+            arPoints.push({x:latestARHit.x,y:latestARHit.y,z:latestARHit.z});
+            if(arPoints.length===1){
+                document.getElementById('xrStepLabel').textContent='Agora aponte para o canto superior direito da parede e marque o ponto 2.';
+                document.getElementById('xrLiveResult').textContent='Ponto 1 registrado. Marque o fim da largura.';
+                document.getElementById('xrPointProgress').textContent='Ponto 2 de 3';
+            }else if(arPoints.length===2){
+                const width=distance3D(arPoints[0],arPoints[1]);measurementValues.width=width;
+                document.getElementById('xrStepLabel').textContent='Agora aponte para o canto inferior esquerdo da parede e marque o ponto 3.';
+                document.getElementById('xrLiveResult').textContent='Largura: '+formatMeters(width)+'\\nMarque a altura a partir do primeiro ponto.';
+                document.getElementById('xrPointProgress').textContent='Ponto 3 de 3';
+            }else if(arPoints.length===3){
+                const p1=arPoints[0],p2=arPoints[1],p3=arPoints[2];
+                const a={x:p2.x-p1.x,y:p2.y-p1.y,z:p2.z-p1.z},b={x:p3.x-p1.x,y:p3.y-p1.y,z:p3.z-p1.z};
+                const width=Math.hypot(a.x,a.y,a.z),height=Math.hypot(b.x,b.y,b.z);
+                const dot=a.x*b.x+a.y*b.y+a.z*b.z;
+                const angle=Math.acos(Math.max(-1,Math.min(1,dot/Math.max(width*height,1e-9))));
+                const cx=a.y*b.z-a.z*b.y,cy=a.z*b.x-a.x*b.z,cz=a.x*b.y-a.y*b.x;
+                const area=Math.hypot(cx,cy,cz);
+                measurementValues={width,height,area,angle:angle*180/Math.PI};
+                const warning=Math.abs(measurementValues.angle-90)>15?'\\nAtenção: ângulo entre os lados de '+measurementValues.angle.toLocaleString('pt-BR',{maximumFractionDigits:0})+'°. Confira os cantos.':'';
+                document.getElementById('xrStepLabel').textContent='Medição concluída. Confira os valores abaixo.';
+                document.getElementById('xrPointProgress').textContent='3 pontos registrados';
+                document.getElementById('xrLiveResult').textContent='Largura: '+formatMeters(width)+'\\nAltura: '+formatMeters(height)+'\\nÁrea: '+area.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' m²'+warning;
+                document.getElementById('xrMarkPointBtn').textContent='Medição concluída';document.getElementById('xrMarkPointBtn').disabled=true;
+                document.getElementById('measurementResult').textContent='Largura: '+formatMeters(width)+' · Altura: '+formatMeters(height)+' · Área aproximada: '+area.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' m²';
             }
-            svg.innerHTML = segmentMarkup + pendingMarkup;
         }
 
-        function clearMeasurementResults() {
-            measurementSegments = measurementSegments.filter(segment => segment.kind === 'calibration');
-            measurementTapPoints = [];
-            measurementValues = { width: null, height: null };
-            measurementAxis = 'width';
-            measurementStage = measurementPixelsPerMeter ? 'measure' : 'calibrate';
-            renderMeasurementPanel();
-            renderMeasurementMarks();
+        function resetARMeasurementPoints(){
+            arPoints=[];measurementValues={width:null,height:null,area:null,angle:null};
+            const mark=document.getElementById('xrMarkPointBtn');if(mark){mark.disabled=!latestARHit;mark.textContent='Marcar ponto';}
+            const step=document.getElementById('xrStepLabel'),progress=document.getElementById('xrPointProgress'),live=document.getElementById('xrLiveResult');
+            if(step)step.textContent='Aponte para o canto superior esquerdo da parede.';
+            if(progress)progress.textContent='Ponto 1 de 3';if(live)live.textContent='P1: canto superior esquerdo';
+            const result=document.getElementById('measurementResult');if(result)result.textContent='Marque três cantos da parede para calcular largura, altura e área.';
         }
 
-        function resetMeasurementCalibration() {
-            measurementPixelsPerMeter = 0;
-            measurementReferenceMeters = 1;
-            measurementStage = 'calibrate';
-            measurementAxis = 'width';
-            measurementTapPoints = [];
-            measurementSegments = [];
-            measurementValues = { width: null, height: null };
-            document.getElementById('measurementInstructions').textContent =
-                'Informe uma medida conhecida e toque nos dois extremos dela na imagem.';
-            renderMeasurementPanel();
-            renderMeasurementMarks();
+        function handleAREnd(){
+            cleanupARSession();
+            if(showMeasurements){document.getElementById('measurementSupport').textContent='Sessão de RA encerrada. Você pode iniciar outra medição.';document.getElementById('startArMeasurementBtn').disabled=false;}
+            initCamera();
+        }
+
+        function cleanupARSession(){
+            arEnding=true;
+            if(arHitTestSource){try{arHitTestSource.cancel();}catch(_){}arHitTestSource=null;}
+            arSession=null;arReferenceSpace=null;arViewerSpace=null;latestARHit=null;arGl=null;
+            if(arCanvas){arCanvas.remove();arCanvas=null;}
+            document.body.classList.remove('xr-active');document.getElementById('xrHud').classList.add('hidden');
+        }
+
+        async function stopARMeasurement(){
+            if(arSession){try{await arSession.end();}catch(error){console.warn('Não foi possível encerrar a sessão de RA:',error);}}
+            else{cleanupARSession();if(showMeasurements)initCamera();}
         }
 
         // Initialize

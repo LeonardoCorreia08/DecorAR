@@ -4,7 +4,7 @@ import ARKit
 
 struct DecorARWebView: UIViewRepresentable {
     // Mesmo endereço da versão web publicada; não depende de links temporários de branch.
-    static let appURL = URL(string: "https://leonardocorreia08.github.io/DecorAR/")!
+    static let appURL = URL(string: "https://raw.githack.com/LeonardoCorreia08/DecorAR/main/index.html")!
 
     func makeCoordinator() -> Coordinator {
         Coordinator()

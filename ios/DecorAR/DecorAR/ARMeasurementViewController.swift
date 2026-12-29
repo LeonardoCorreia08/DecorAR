@@ -266,7 +266,7 @@ final class ARMeasurementViewController: UIViewController, ARSCNViewDelegate, AR
             resultLabel.text = "Ponto 1 registrado."
         case 2:
             let width = distance(capturedPoints[0], capturedPoints[1])
-            instructionLabel.text = "Largura: \(format(width)). Agora marque o canto inferior esquerdo."
+            instructionLabel.text = "Largura: \(format(Double(width))). Agora marque o canto inferior esquerdo."
             resultLabel.text = "Largura: \(format(width))\nMarque a altura a partir do primeiro ponto."
         case 3:
             completedResult = calculateResult()
